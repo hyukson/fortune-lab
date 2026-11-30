@@ -129,6 +129,11 @@
   color: var(--color-gold);
   box-shadow: inset 0 0 0 2px var(--color-gold);
 }
+/* 링크로 만든 버튼(메인으로)은 글 줄 간격을 물려받아 더 커지므로 <button>과 같게 맞춤 */
+a.btn.palm-btn-sub {
+  line-height: normal;
+  text-decoration: none;
+}
 .btn.palm-btn-sub:hover {
   background: var(--palm-gold-soft);
   color: var(--color-gold-hover);
