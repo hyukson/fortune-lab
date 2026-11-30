@@ -99,8 +99,6 @@ export default function TarotResult({ reading, onBackToCards, onNewReading }: Pr
         {reading.cards.map((c) => (
           <ResultCard key={c.position} reading={c} topic={reading.topic} />
         ))}
-
-        <p className="tarot-note">엔터테인먼트 목적의 콘텐츠입니다. 카드 의미와 정해진 규칙으로 만든 해석이에요.</p>
       </section>
 
       <div className="tarot-result-actions">

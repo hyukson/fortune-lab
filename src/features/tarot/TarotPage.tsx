@@ -84,7 +84,6 @@ export default function TarotPage() {
   // select=주제 선택 화면, ritual=카드 화면, result=해석 결과 화면
   const [view, setView] = useState<'select' | 'ritual' | 'result'>('select');
   const [topic, setTopic] = useState<Topic>(session?.topic ?? 'love');
-  const [question, setQuestion] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.has('preview'); // #/tarot?preview=1 이면 카드 디자인 미리보기
@@ -309,24 +308,11 @@ export default function TarotPage() {
           ))}
         </div>
 
-        <label className="tarot-question">
-          <span>고민을 한 줄로 적어보세요 (선택)</span>
-          <input
-            type="text"
-            maxLength={60}
-            placeholder="예) 이번 달에 이직을 준비해도 될까?"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-          />
-        </label>
-
-        <button type="button" className="btn" onClick={() => startNew(topic, question)}>
+        <button type="button" className="btn" onClick={() => startNew(topic, '')}>
           {session ? '새로 시작하기' : '카드 섞으러 가기'}
         </button>
         {session && <p className="tarot-note">새로 시작하면 진행 중인 리딩은 사라져요.</p>}
       </section>
-
-      <p className="tarot-note">엔터테인먼트 목적의 콘텐츠입니다.</p>
     </PageLayout>
   );
 }
