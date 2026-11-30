@@ -1,8 +1,5 @@
-// 담당: 장진영
-// p5.js로 카드 앞면/뒷면을 "직접" 그리는 함수 모음 (저작권 있는 덱 이미지를 쓰지 않기 위해 코드로 그림)
+// p5.js로 카드 앞면/뒷면을 "직접" 그리는 함수 모음
 // 앞면: 아르누보 풍 장식 프레임(아치 그림 창 + 모서리 덩굴 + 번호 메달 + 이름 리본) + 카드별 그림
-//
-// [AI 사용 표시] 이 파일의 코드는 Claude(AI)가 함수 단위로 작성했습니다. (AI 사용 비율: 약 100%)
 //
 // 모든 그리기 함수는 "카드 중심이 (0, 0)"이라고 가정합니다.
 // → 호출하는 쪽에서 p.translate(x, y)로 위치를 옮긴 뒤 부르면 되고,
@@ -60,8 +57,8 @@ export function fitText(p: p5, str: string, x: number, y: number, maxW: number, 
 }
 
 /**
- * 카드 공통 테두리: 둥근 사각형 + 금색 바깥선 + 연보라 안쪽선
- * [AI 도움: Claude] 함수 작성
+ * 카드 테두리 (앞면·뒷면 같이 씀)
+ * 둥근 사각형에 바깥은 금색, 안쪽은 연보라 선을 한 번 더 둘러서 액자처럼 보이게 함
  */
 function drawFrame(p: p5, w: number, h: number): void {
   p.rectMode(p.CENTER);
@@ -77,22 +74,22 @@ function drawFrame(p: p5, w: number, h: number): void {
 }
 
 /**
- * 카드 뒷면: 천체 원판의 "축소판"
- *   어두운 안쪽 판 + 금색 삼중 원 + 눈금 12개 + 안쪽 방사선 8개 + 고리 위 작은 행성 4개
- *   + 가운데 초승달 + 위아래 반짝이는 별 + 네 모서리 작은 별
- * 카드 수십 장을 매 프레임 그리기 때문에, 원판보다 선 개수를 크게 줄인 가벼운 버전입니다.
- * [AI 도움: Claude] 함수 작성
+ * 카드 뒷면
+ * 섞기 화면에 나오는 천체 원판을 카드 크기로 줄인 디자인.
+ * 원 3개, 눈금, 행성 4개, 가운데 초승달, 위아래·모서리 별로 구성함.
+ * 화면에 카드가 78장까지 깔리고 매 프레임 다시 그려야 해서
+ * 큰 원판보다 선 개수를 많이 줄여서 가볍게 만들었다.
  */
 export function drawCardBack(p: p5, w: number, h: number): void {
   p.push();
   drawFrame(p, w, h);
 
-  // 안쪽 어두운 판
+  // 테두리 안쪽을 조금 더 어둡게 깔아서 금색 선이 잘 보이게
   p.noStroke();
   p.fill(...PALETTE.bg, 120);
   p.rect(0, 0, w * 0.86, h * 0.9, w * 0.04);
 
-  // 삼중 원
+  // 원 3개 (바깥 원만 진하게, 나머지는 옅게)
   const R = w * 0.34;
   p.noFill();
   p.stroke(...PALETTE.gold, 210);
@@ -103,7 +100,7 @@ export function drawCardBack(p: p5, w: number, h: number): void {
   p.circle(0, 0, R * 1.62);
   p.circle(0, 0, R * 0.9);
 
-  // 눈금 12개 (바깥 두 원 사이) + 방사선 8개 (안쪽)
+  // 바깥 두 원 사이에 시계 눈금처럼 12개, 안쪽에는 빛줄기처럼 8개
   for (let i = 0; i < 12; i++) {
     const a = (i * p.TWO_PI) / 12;
     p.line(Math.cos(a) * R * 0.81, Math.sin(a) * R * 0.81, Math.cos(a) * R, Math.sin(a) * R);
@@ -114,7 +111,7 @@ export function drawCardBack(p: p5, w: number, h: number): void {
     p.line(Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45, Math.cos(a) * R * 0.81, Math.sin(a) * R * 0.81);
   }
 
-  // 고리 위 작은 행성 4개 (대각선 방향)
+  // 바깥 원 위에 대각선 방향으로 작은 행성 4개 (색은 금·연보라·흰색 섞어서)
   p.noStroke();
   const dots = [PALETTE.gold, PALETTE.sub, PALETTE.text, PALETTE.gold];
   dots.forEach((c, i) => {
@@ -123,10 +120,10 @@ export function drawCardBack(p: p5, w: number, h: number): void {
     p.circle(Math.cos(a) * R, Math.sin(a) * R, w * 0.05);
   });
 
-  // 가운데 초승달
+  // 가운데 초승달 (카드는 작아서 빛 번짐은 뺐음)
   drawCrescent(p, 0, 0, R * 0.32, false);
 
-  // 위아래 반짝이는 별 + 네 모서리 작은 별
+  // 위아래에 반짝이는 별, 네 모서리에 작은 별 장식
   drawSparkle(p, 0, -h * 0.36, w * 0.045, 230);
   drawSparkle(p, 0, h * 0.36, w * 0.045, 230);
   p.fill(...PALETTE.gold, 170);

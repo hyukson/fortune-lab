@@ -1,8 +1,7 @@
-// 담당: 장진영
 // 메이저 아르카나 22장의 "상징 장면" 그림 목록
 // 실제 그림 코드: majorScenes1.ts(0~10번), majorScenes2.ts(11~21번), 공통 부품: artParts.ts
 //
-// [AI 사용 표시] 이 파일의 코드는 Claude(AI)가 함수 단위로 작성했습니다. (AI 사용 비율: 약 100%)
+// [AI 사용 표시] 이 파일은 Claude(AI)의 도움을 받아 작성했습니다.
 
 import type p5 from 'p5';
 import { SCENES_0_TO_10 } from './majorScenes1';

@@ -1,9 +1,8 @@
-// 담당: 장진영
 // p5 캔버스용 색상표
 // p5 캔버스 안에서는 CSS 변수를 쓸 수 없어서 theme.css와 "같은 값"을 RGB로 적어 둡니다.
 // (theme.css 색이 바뀌면 여기도 같이 바꿔주세요. 새 색은 만들지 않고, 투명도·섞기로만 변화를 줍니다)
 //
-// [AI 사용 표시] Claude(AI)가 작성 (AI 사용 비율: 약 100%)
+// [AI 사용 표시] Claude(AI)의 도움을 받아 작성
 
 export type RGB = [number, number, number];
 

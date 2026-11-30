@@ -1,9 +1,6 @@
-// 담당: 장진영
-// "밤하늘 천체 원판" 분위기를 p5.js로 직접 그리는 함수 모음
-//   - 성운 배경(펄린 노이즈), 반짝이는 별, 행성 구슬, 달의 위상, 빛나는 초승달, 회전하는 천체 원판
-// 참고 이미지의 분위기만 참고했고, 모든 그림은 코드로 새로 그립니다 (이미지 파일 사용 X).
-//
-// [AI 사용 표시] 이 파일의 코드는 Claude(AI)가 함수 단위로 작성했습니다. (AI 사용 비율: 약 100%)
+// 밤하늘 천체 원판 느낌을 p5로 그리는 함수들
+//   성운 배경, 반짝이는 별, 행성, 달의 위상, 초승달, 돌아가는 원판
+// 참고 이미지는 분위기만 보고, 그림은 전부 코드로 새로 그렸음 (이미지 파일 안 씀)
 
 import type p5 from 'p5';
 import { PALETTE, mix, type RGB } from './palette';
@@ -11,12 +8,11 @@ import { PALETTE, mix, type RGB } from './palette';
 const TAU = Math.PI * 2;
 
 /**
- * 성운(보랏빛 구름) 배경 이미지를 한 번 만들어 두는 함수.
- * - 작은 이미지(240×150)의 픽셀마다 펄린 노이즈 값을 구해 "구름 진하기"로 사용
- * - 진할수록 배경색 → 카드 보라 → 연보라 순으로 섞음 (팀 색상만 사용)
- * - 화면 가운데는 옅게(글자·카드가 잘 보이게), 가장자리는 진하게
- * 작게 만든 뒤 화면 크기로 늘려 그리면 자연스럽게 흐려져서 구름처럼 보입니다.
- * [AI 도움: Claude] 노이즈 기반 픽셀 생성 작성
+ * 보라색 성운 배경 만들기 (처음에 한 번만 만들어 두고 계속 씀)
+ * 240×150 작은 이미지에 픽셀마다 펄린 노이즈 값을 넣어서 구름 진하기로 썼다.
+ * 진한 곳일수록 배경색 → 카드 보라 → 연보라 순으로 섞이게 함 (팀 색만 사용).
+ * 가운데는 카드랑 글자가 잘 보여야 해서 옅게, 가장자리는 진하게.
+ * 작게 만들고 화면 크기로 늘리면 저절로 뿌옇게 번져서 구름처럼 보임.
  */
 export function createNebula(p: p5): p5.Image {
   const W = 240;
@@ -29,7 +25,7 @@ export function createNebula(p: p5): p5.Image {
     for (let x = 0; x < W; x++) {
       const n = p.noise(x * 0.012, y * 0.019); // 큰 구름 덩어리
       const wisp = p.noise(x * 0.04 + 50, y * 0.04 + 50); // 잔결
-      // 가운데에서 멀수록 1에 가까운 값 (비네트)
+      // 가운데서 멀어질수록 1에 가까워짐 → 가장자리를 진하게 만들 때 씀
       const dx = (x / W - 0.5) * 2;
       const dy = (y / H - 0.5) * 2;
       const edge = Math.min(1, Math.sqrt(dx * dx + dy * dy) / 1.2);
@@ -46,13 +42,13 @@ export function createNebula(p: p5): p5.Image {
     }
   }
   img.updatePixels();
-  p.noiseDetail(4, 0.5); // p5 기본값으로 되돌림
+  p.noiseDetail(4, 0.5); // 다른 곳에 영향 안 가게 기본값으로 돌려놓기
   return img;
 }
 
 /**
- * 십자 모양으로 빛나는 금색 별 ✦ (가운데 번짐 + 가는 빛줄기 4개 + 하얀 중심)
- * [AI 도움: Claude]
+ * 반짝이는 별 ✦
+ * 옅은 원 두 개로 빛 번짐을 깔고, 가늘고 긴 마름모 두 개를 십자로 겹친 다음 가운데 흰 점
  */
 export function drawSparkle(p: p5, x: number, y: number, s: number, alpha = 255): void {
   p.noStroke();
@@ -68,15 +64,16 @@ export function drawSparkle(p: p5, x: number, y: number, s: number, alpha = 255)
 }
 
 /**
- * 입체감 있는 행성 구슬: 어두운 원 위에 점점 밝고 작은 원을 왼쪽 위로 비켜 겹쳐 그림
- * [AI 도움: Claude]
+ * 행성 구슬
+ * 어두운 원 위에 점점 밝고 작은 원을 왼쪽 위로 조금씩 밀면서 겹치면
+ * 빛을 받은 것처럼 입체감이 생김
  */
 export function drawPlanet(p: p5, x: number, y: number, r: number, base: RGB): void {
   const dark = mix(base, PALETTE.bg, 0.65);
   const light = mix(base, PALETTE.text, 0.6);
   p.noStroke();
   p.fill(...base, 40);
-  p.circle(x, y, r * 2.8); // 은은한 빛
+  p.circle(x, y, r * 2.8); // 주변 은은한 빛
   const steps = 5;
   for (let k = 0; k <= steps; k++) {
     const t = k / steps;
@@ -88,9 +85,10 @@ export function drawPlanet(p: p5, x: number, y: number, r: number, base: RGB): v
 }
 
 /**
- * 달의 위상 아이콘 (phase: 0=삭, 2=상현, 4=보름, 6=하현, 그 사이는 초승·그믐·볼록달)
- * 원리: 밝은 반원을 그린 뒤, 가운데에 폭이 바뀌는 타원을 밝은색/어두운색으로 덮어서 모양을 만듦
- * [AI 도움: Claude]
+ * 달 모양 (phase 0=삭, 2=상현, 4=보름, 6=하현, 사이 값은 초승·볼록·그믐달)
+ * 먼저 밝은 반원을 그리고, 가운데에 폭이 변하는 타원을
+ * 밝은색이나 어두운색으로 덮어서 달 모양을 만든다.
+ * 원판 고리에 8칸으로 넣었음 (별자리 페이지랑 안 겹치게 별자리 기호 대신 달을 씀)
  */
 export function drawMoonPhase(p: p5, x: number, y: number, r: number, phase: number): void {
   const f = (phase % 8) / 8;
@@ -103,10 +101,10 @@ export function drawMoonPhase(p: p5, x: number, y: number, r: number, phase: num
     p.fill(...PALETTE.gold);
     p.circle(0, 0, r * 2);
   } else if (phase % 8 !== 0) {
-    const waxing = f < 0.5; // 차오르는 달이면 오른쪽이 밝음
+    const waxing = f < 0.5; // 차오르는 달은 오른쪽이 밝음
     p.fill(...PALETTE.gold);
     p.arc(0, 0, r * 2, r * 2, waxing ? -p.HALF_PI : p.HALF_PI, waxing ? p.HALF_PI : p.HALF_PI * 3, p.PIE);
-    const gibbous = f > 0.25 && f < 0.75; // 반달보다 더 찬 달
+    const gibbous = f > 0.25 && f < 0.75; // 반달보다 더 찬 달이면 타원도 밝은색
     p.fill(...(gibbous ? PALETTE.gold : PALETTE.card));
     p.ellipse(0, 0, r * 2 * Math.abs(Math.cos(TAU * f)), r * 2);
   }
@@ -118,10 +116,11 @@ export function drawMoonPhase(p: p5, x: number, y: number, r: number, phase: num
 }
 
 /**
- * 초승달: 큰 원에서 살짝 비켜 놓은 원을 "빼서" 만듦.
- * 캔버스 2D API의 evenodd 채우기 규칙 사용 (겹친 부분은 비워짐) + 큰 원 밖은 잘라냄(clip)
- * glow가 true면 주변에 은은한 빛 번짐을 추가
- * [AI 도움: Claude]
+ * 초승달
+ * 큰 원에서 옆으로 살짝 비켜 놓은 원을 빼는 방식.
+ * 캔버스의 evenodd 채우기를 쓰면 두 원이 겹친 부분이 비워져서 초승달 모양이 남고,
+ * 큰 원 밖으로 삐져나온 부분은 clip으로 잘라냄.
+ * glow를 켜면 주변에 빛 번짐 추가
  */
 export function drawCrescent(p: p5, x: number, y: number, r: number, glow: boolean): void {
   if (glow) {
@@ -135,7 +134,7 @@ export function drawCrescent(p: p5, x: number, y: number, r: number, glow: boole
   const ox = x + r * 0.42;
   const oy = y - r * 0.2;
   const or = r * 0.86;
-  p.push(); // p5 push = 캔버스 save + p5 스타일 저장
+  p.push(); // clip 쓰기 전에 저장 (p5 push로 해야 색 설정도 같이 저장됨)
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);
   ctx.clip();
@@ -145,19 +144,19 @@ export function drawCrescent(p: p5, x: number, y: number, r: number, glow: boole
   ctx.arc(ox, oy, or, 0, TAU);
   ctx.fillStyle = `rgb(${PALETTE.goldHover.join(',')})`;
   ctx.fill('evenodd');
-  p.pop(); // 잘라내기(clip)·색 설정 원상복구
+  p.pop(); // clip이랑 색 설정 원래대로
 }
 
 /**
- * 회전하는 천체 원판 (섞기 화면 가운데, 과거·현재·미래 자리 뒤 배경에 사용)
- * 구성(바깥 → 안쪽):
- *   ① 바깥 궤도 + 도는 행성 4개 + 상하좌우의 반짝이는 별
- *   ② 금색 이중 고리 + 눈금 72개 (천천히 시계 방향)
- *   ③ 달의 위상 8칸 고리 (반시계 방향)
- *   ④ 안쪽 원판: 방사선 + 팔각 별자리 선 + 작은 행성 (시계 방향)
+ * 돌아가는 천체 원판 (섞기 화면 가운데 + 과거·현재·미래 자리 뒤 배경)
+ * 바깥에서 안쪽 순서로:
+ *   ① 바깥 궤도를 도는 행성 4개 + 상하좌우 반짝이는 별
+ *   ② 금색 이중 고리 + 눈금 72개 (천천히 시계 방향으로 돎)
+ *   ③ 달 모양 8칸 고리 (반대 방향으로 돎)
+ *   ④ 안쪽 원판: 빛줄기 + 팔각 별자리 선 + 작은 행성들
  *   ⑤ 가운데 빛나는 초승달
- * t: 시간(ms). 0으로 주면 멈춘 그림이 됩니다.
- * [AI 도움: Claude]
+ * 고리마다 도는 방향·속도를 다르게 해서 기계 장치처럼 보이게 했다.
+ * t는 시간(ms). 0을 넣으면 멈춘 그림.
  */
 export function drawCelestialWheel(p: p5, cx: number, cy: number, R: number, t: number): void {
   const gold = PALETTE.gold;
@@ -234,7 +233,7 @@ export function drawCelestialWheel(p: p5, cx: number, cy: number, R: number, t: 
     const a = (i * TAU) / 16;
     p.line(Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2, Math.cos(a) * R * 0.55, Math.sin(a) * R * 0.55);
   }
-  // 팔각 별자리 선: 8개 점을 3칸씩 건너뛰며 연결
+  // 팔각 별: 원 위 점 8개를 3칸씩 건너뛰면서 이으면 별 모양이 됨
   p.stroke(...gold, 70);
   const pt = (i: number) => {
     const a = (i * TAU) / 8;

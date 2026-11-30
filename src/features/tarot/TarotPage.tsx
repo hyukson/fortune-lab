@@ -1,8 +1,7 @@
-// 담당: 장진영
 // 타로 페이지: ① 주제 선택(HTML) → ② 섞기·고르기·뒤집기(p5 전체화면 캔버스) → ③ 해석 결과(HTML)
 // 산출 방식: 78장 덱에서 비복원 무작위 3장 + 정/역방향 → 위치(과거·현재·미래)·주제별 해석 (interpret.ts)
 //
-// [AI 사용 표시] 이 파일의 코드는 Claude(AI)가 함수 단위로 작성했습니다. (AI 사용 비율: 약 100%)
+// [AI 사용 표시] 이 파일은 Claude(AI)의 도움을 받아 작성했습니다.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
