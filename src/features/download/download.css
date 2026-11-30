@@ -148,6 +148,8 @@
   border-radius: 999px;
   color: var(--color-sub);
   font-size: 12px;
+  /* 이미지로 바꿀 때 글자 폭이 살짝 달라져서 "#" 뒤에서 줄이 바뀌던 문제 → 칩 안에서는 줄바꿈 금지 */
+  white-space: nowrap;
 }
 
 /* 카드 맨 아래 안내 (별자리 결과와 같은 위치) */

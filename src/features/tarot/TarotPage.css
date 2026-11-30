@@ -333,7 +333,7 @@
   font-size: 15px;
 }
 .tarot-share-title {
-  font-size: 30px;
+  font-size: 27px;
 }
 .tarot-share-note {
   margin: 2px 0 0;
@@ -380,4 +380,32 @@
 }
 .tarot-share-action h4 {
   color: var(--color-gold);
+}
+/* 리딩 구성 요약 3칸 (메이저 장수 · 정역방향 · 중심 원소) */
+.tarot-share-profile {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.tarot-share-profile li {
+  padding: 10px 12px;
+  text-align: center;
+}
+.tarot-share-profile strong {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 1.3;
+}
+.tarot-share-profile .dl-part {
+  margin-bottom: 0;
+}
+/* 소제목 아래 여백을 조금 줄임 (이미지 크기가 고정이라 공간 절약) */
+.tarot-share-profile-head.dl-label {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
 }
