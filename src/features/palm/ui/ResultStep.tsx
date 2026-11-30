@@ -29,7 +29,8 @@ import { createResultSketch } from '../resultSketch';
 import { SCORE_INFO, topScore } from '../scores';
 import Gauge from './Gauge';
 import RadarChart from './RadarChart';
-import SaveImageButton from './SaveImageButton';
+import DownloadButton from '../../download/DownloadButton';
+import PalmShareCard from './PalmShareCard';
 import TypeAtlas from './TypeAtlas';
 
 type Props = { result: PalmResult; choice: HandChoice; onRetry: () => void };
@@ -271,7 +272,7 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
         <button className="btn palm-btn-sub" onClick={onRetry}>
           다시 하기
         </button>
-        <SaveImageButton result={result} choice={choice} />
+        <DownloadButton targetId="palm-result" card={<PalmShareCard result={result} choice={choice} />} />
       </div>
     </>
   );

@@ -572,3 +572,46 @@
     animation: none;
   }
 }
+
+/* ── 결과 이미지 저장용 카드 (ui/FaceShareCard.tsx, 공통 모양은 download.css) ── */
+.face-share-main {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.face-share-photo {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+  border-radius: 150px 150px 18px 18px;
+  line-height: 0;
+}
+.face-share-photo canvas {
+  width: 300px !important;
+  height: 375px !important;
+}
+.face-share-side {
+  display: grid;
+  gap: 26px;
+}
+.face-share-samjeong {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  text-align: center;
+}
+.face-share-samjeong small {
+  color: var(--color-sub);
+  font-weight: 400;
+  font-size: 12px;
+}
+.face-share-samjeong p {
+  color: var(--color-gold);
+  font-size: 18px;
+  font-weight: 700;
+}
+.face-share-traits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}

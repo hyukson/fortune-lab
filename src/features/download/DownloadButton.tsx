@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { captureElement } from './capture';
+import './download.css';
 
 // 담당: 장진영
 // 결과 다운로드 공통 버튼 — 손금/관상/별자리/타로 결과 화면에서 같이 사용
@@ -7,6 +8,11 @@ import { captureElement } from './capture';
 // 사용법: 저장할 영역에 id를 붙이고, 그 id를 targetId로 넘기면 됩니다.
 //   <section id="palm-result"> ...결과... </section>
 //   <DownloadButton targetId="palm-result" />
+// 결과 화면을 그대로 찍지 않고 '저장용 결과 카드'를 따로 주고 싶으면 card를 넘기세요.
+//   <DownloadButton targetId="face-result" card={<FaceShareCard ... />} />
+//   → 카드는 화면 밖에 숨겨서 그려 두고, 저장할 때 그 카드만 찍습니다.
+//   → 카드 크기는 928×1005로 고정 (download.css의 .dl-card) → 저장 이미지는 항상 1968×2226
+//   → 카드 안에서는 download.css의 dl- 클래스(제목·소제목·막대 등)를 쓰면 기능끼리 모양이 맞춰집니다.
 // 저장 이미지에서 빼고 싶은 요소에는 data-download-ignore 속성을 붙이세요.
 //   <button data-download-ignore>다시 하기</button>
 //
@@ -15,8 +21,9 @@ import { captureElement } from './capture';
 //  - 휴대폰에서 공유 기능이 있으면 공유 창(사진 저장·카톡 보내기)을 먼저 띄움
 
 type Props = {
-  targetId: string; // 저장할 결과 영역 요소의 id
+  targetId: string; // 저장할 결과 영역 요소의 id (card를 주면 파일 이름에만 쓰임)
   label?: string;
+  card?: ReactNode; // 저장용 결과 카드 (선택)
 };
 
 type Status = 'idle' | 'saving' | 'error';
@@ -38,13 +45,15 @@ function download(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function DownloadButton({ targetId, label = '결과 이미지로 저장' }: Props) {
+export default function DownloadButton({ targetId, label = '결과 이미지로 저장', card }: Props) {
+  const cardId = `${targetId}-card`;
   const [status, setStatus] = useState<Status>('idle');
 
   async function handleClick() {
-    const target = document.getElementById(targetId);
+    const id = card ? cardId : targetId;
+    const target = document.getElementById(id);
     if (!target) {
-      console.warn(`[DownloadButton] #${targetId} 요소를 찾지 못했어요.`);
+      console.warn(`[DownloadButton] #${id} 요소를 찾지 못했어요.`);
       setStatus('error');
       return;
     }
@@ -78,8 +87,18 @@ export default function DownloadButton({ targetId, label = '결과 이미지로 
   }
 
   return (
-    <button className="btn" type="button" onClick={handleClick} disabled={status === 'saving'} data-download-ignore>
-      {status === 'saving' ? '이미지 만드는 중…' : status === 'error' ? '저장 실패 · 다시 시도' : label}
-    </button>
+    <>
+      <button className="btn" type="button" onClick={handleClick} disabled={status === 'saving'} data-download-ignore>
+        {status === 'saving' ? '이미지 만드는 중…' : status === 'error' ? '저장 실패 · 다시 시도' : label}
+      </button>
+      {card && (
+        // 화면 밖에 숨겨 둔 저장용 카드 (화면 읽기 프로그램도 읽지 않음)
+        <div className="dl-stage" aria-hidden="true">
+          <div id={cardId} className="dl-card">
+            {card}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

@@ -165,6 +165,9 @@ function inlineSvgStyles(target: HTMLElement): () => void {
 
 // ── 3. 이미지 만들기 ────────────────────────────────────────
 
+// 저장 크기: (영역 너비 + PAD×2) × 2배, (영역 높이 + PAD×2 + FOOTER) × 2배
+// 결과 카드(928×1005) → 1968 × 2226 px
+const EXPORT_RATIO = 2;
 const PAD = 28; // 결과 영역 바깥 여백 (CSS px)
 const FOOTER = 52; // 아래 사이트 이름 영역
 
@@ -172,7 +175,7 @@ export async function captureElement(target: HTMLElement): Promise<Blob> {
   const { toCanvas } = await import('html-to-image'); // 버튼을 눌렀을 때만 불러옴
   await document.fonts?.ready;
 
-  const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  const ratio = EXPORT_RATIO; // 기기 화면 배율과 상관없이 항상 같은 크기로 저장
   const bg = cssVar('--color-bg');
   const filter = (node: HTMLElement) => !(node instanceof HTMLElement && node.dataset.downloadIgnore !== undefined);
 

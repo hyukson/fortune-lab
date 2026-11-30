@@ -2,6 +2,7 @@ import { useState } from 'react';
 import DownloadButton from '../../download/DownloadButton';
 import type { Analysis, Reading } from '../types';
 import DevPanel from './DevPanel';
+import FaceShareCard from './FaceShareCard';
 import FaceCanvas from './FaceCanvas';
 import RadarChart from './RadarChart';
 
@@ -80,7 +81,7 @@ export default function ResultStep({ analysis, onRetry }: Props) {
       </details>
 
       <div className="face-actions">
-        <DownloadButton targetId="face-result" />
+        <DownloadButton targetId="face-result" card={<FaceShareCard analysis={analysis} />} />
         <button className="face-btn-ghost" onClick={onRetry}>다시 하기</button>
       </div>
 

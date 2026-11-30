@@ -326,3 +326,58 @@
     padding: 16px;
   }
 }
+
+/* ── 결과 이미지 저장용 카드 (TarotShareCard.tsx, 공통 모양은 download.css) ── */
+.tarot-share-question {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.tarot-share-title {
+  font-size: 30px;
+}
+.tarot-share-note {
+  margin: 2px 0 0;
+  color: var(--color-sub);
+  font-size: 13px;
+}
+.tarot-share-spread {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.tarot-share-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.tarot-share-card canvas {
+  display: block;
+}
+.tarot-share-pos {
+  margin: 0 0 6px;
+  color: var(--color-gold);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.tarot-share-card h3 {
+  margin: 8px 0 0;
+  font-size: 17px;
+}
+.tarot-share-card h3 small {
+  color: var(--color-sub);
+  font-size: 12px;
+  font-weight: 400;
+}
+.tarot-share-card .dl-chips {
+  justify-content: center;
+}
+.tarot-share-text {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.tarot-share-action h4 {
+  color: var(--color-gold);
+}

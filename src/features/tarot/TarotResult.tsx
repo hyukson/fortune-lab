@@ -1,5 +1,5 @@
 // 타로 결과 화면: 종합 한 줄 + 카드 3장(그림·키워드·해석) + 미래 카드의 행동 제안
-// 결과 영역에는 id="tarot-result"가 붙어 있어서, 나중에 공용 다운로드 버튼을 연결하기 쉽습니다.
+// 결과 저장: 공용 DownloadButton + 저장용 카드(TarotShareCard.tsx)
 //
 // [AI 사용 표시] 이 파일은 Claude(AI)의 도움을 받아 작성했습니다.
 
@@ -9,6 +9,8 @@ import P5Canvas from '../../components/P5Canvas';
 import { drawCardFront } from './drawCard';
 import { ACTION_TITLE, type CardReading, type TarotReading } from './interpret';
 import { CANVAS_FONT, PALETTE } from './palette';
+import DownloadButton from '../download/DownloadButton';
+import TarotShareCard from './TarotShareCard';
 
 const CARD_W = 132;
 const CARD_H = Math.round(CARD_W * 1.62);
@@ -102,6 +104,7 @@ export default function TarotResult({ reading, onBackToCards, onNewReading }: Pr
       </section>
 
       <div className="tarot-result-actions">
+        <DownloadButton targetId="tarot-result" card={<TarotShareCard reading={reading} />} />
         <button type="button" className="tarot-ghost-btn" onClick={onBackToCards}>
           카드 다시 보기
         </button>
