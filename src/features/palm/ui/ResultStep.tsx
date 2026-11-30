@@ -262,7 +262,8 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
 
         <p className="palm-note">엔터테인먼트 목적의 콘텐츠입니다. 재미로 봐 주세요.</p>
         <p className="palm-credit">
-          손금 검출 모델 학습 데이터: palmistry Dataset (Nikhil Singh&apos;s Workspace, Roboflow Universe) · CC BY 4.0
+          손금 검출 모델 학습 데이터 (Roboflow Universe · CC BY 4.0): palmistry Dataset (Nikhil Singh&apos;s Workspace) ·
+          Palmistry_seg Dataset (Palmistry) · Palm-Detection-1 Dataset (Napak)
         </p>
       </section>
 

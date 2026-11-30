@@ -49,7 +49,7 @@
 
 ## 모델 파일
 
-- `public/models/palm/palm-lines.onnx`, `palm-lines.json` — 코랩 노트북(`training/palm_line_training.ipynb`)으로 학습 (마스크 mAP50 0.865)
+- `public/models/palm/palm-lines.onnx`, `palm-lines.json` — 코랩 노트북(`training/palm_line_training.ipynb`)으로 학습 — 세 데이터셋을 합쳐 학습(학습용 3,264장). 마스크 mAP50: palmistry 검증 사진 기준 0.874(이전 모델 0.865), 세 데이터셋 전체 검증 기준 0.633
 - 다시 학습하려면 노트북을 위에서부터 실행 → 두 파일을 같은 자리에 덮어쓰기
 
 ## 파일 구성
@@ -83,5 +83,8 @@
 
 ## 데이터 출처
 
-손금 분할 모델 학습 데이터: **palmistry Dataset** — Nikhil Singh's Workspace, Roboflow Universe, **CC BY 4.0**
-https://universe.roboflow.com/nikhil-singh-s-workspace-k0mu1/palmistry-zbcbn-9sz9z
+손금 분할 모델 학습 데이터 (모두 Roboflow Universe, **CC BY 4.0**). 선 이름을 생명선·두뇌선·감정선으로 맞춰 합쳤고, 운명선은 사이트에서 쓰지 않아 뺐습니다.
+
+- **palmistry Dataset** — Nikhil Singh's Workspace — https://universe.roboflow.com/nikhil-singh-s-workspace-k0mu1/palmistry-zbcbn-9sz9z
+- **Palmistry_seg Dataset** — Palmistry — https://universe.roboflow.com/palmistry-2klz8/palmistry_seg
+- **Palm-Detection-1 Dataset** — Napak — https://universe.roboflow.com/napak/palm-detection-1
