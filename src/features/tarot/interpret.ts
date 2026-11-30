@@ -1,10 +1,13 @@
 // 타로 해석 만들기: 카드 해석 데이터 + 주제·자리 문장 틀 + 종합 규칙 → 결과 문장
 //
 // 산출 방식 (AI가 운세를 "맞히는" 것이 아니라, 정해진 데이터와 규칙으로 문장을 조립합니다)
-//   ① 카드 의미: meaningsMajor.ts / meaningsMinor.ts 에 카드마다 정·역방향으로 저장
-//   ② 문장 틀: 주제(연애·금전·진로) × 자리(과거·현재·미래) = 9개 틀에 ①의 의미 구절을 끼워 넣음
-//   ③ 행동 제안: 미래 카드의 action 문장 (칸 제목은 주제별로 다름: ACTION_TITLE)
-//   ④ 종합 한 줄: 세 카드의 키워드로 흐름 문장을 만들고, 카드 구성(역방향 수·메이저 수·슈트)에 따라 설명을 덧붙임
+//   ① 주제별 카드 의미: readingLove / readingMoney / readingCareer.ts 에 카드마다 정·역방향으로 저장
+//      (키워드는 주제와 상관없이 meaningsMajor.ts / meaningsMinor.ts 에서 가져옴)
+//   ② 이야기 잇기: 과거 → 현재 → 미래 문장 앞에 "연결 말"을 붙임.
+//      연결 말은 앞 카드와 지금 카드의 방향(정/역) 조합으로 정해짐 (예: 정→역이면 "하지만")
+//   ③ 행동 제안: 미래 카드의 주제별 행동 문장 (칸 제목도 주제별: ACTION_TITLE)
+//   ④ 종합 한 줄: 세 카드 키워드로 "~에서 출발해 ~을 지나 ~로 나아가는 흐름"을 만들고,
+//      카드 구성(역방향 수·메이저 수·슈트)에 따라 설명을 덧붙임
 //   → 같은 카드·같은 방향·같은 주제면 항상 같은 결과가 나옵니다.
 //
 // [AI 사용 표시] 이 파일은 Claude(AI)의 도움을 받아 작성했습니다.
@@ -12,7 +15,16 @@
 import { DECK, SUIT_NAMES, type Suit, type TarotCard } from './deck';
 import { MAJOR_MEANINGS, type MeaningSide } from './meaningsMajor';
 import { MINOR_MEANINGS } from './meaningsMinor';
+import { CAREER } from './readingCareer';
+import { LOVE } from './readingLove';
+import { MONEY } from './readingMoney';
 import { POSITION_LABELS, TOPIC_LABELS, type TarotSession, type Topic } from './storage';
+
+/** 주제별 해석 한 줄: [정방향 의미, 정방향 행동 제안, 역방향 의미, 역방향 행동 제안] */
+export type TopicLine = [upMeaning: string, upAction: string, revMeaning: string, revAction: string];
+
+/** 주제 → 78장 해석 데이터 */
+const TOPIC_DATA: Record<Topic, TopicLine[]> = { love: LOVE, money: MONEY, career: CAREER };
 
 /** 결과 화면에 보여 줄 카드 한 장의 해석 */
 export type CardReading = {
@@ -45,26 +57,44 @@ export function getMeaning(cardId: number, reversed: boolean): MeaningSide {
 }
 
 /**
- * 주제 × 자리 문장 틀 9개. {m} 자리에 카드의 meaning 구절("~는")이 들어갑니다.
- * 예) 연애·과거 + 바보 정방향 → "지난 연애와 관계에는 두려움 없이 새로운 길로 첫발을 내딛는 시간이 있었어요."
+ * 주제 × 자리 문장 틀 9개. {c}는 연결 말, {m}은 카드의 주제별 의미 구절("~는")이 들어갑니다.
+ * 예) 연애·현재 + 컵 3 정방향, 과거도 정방향
+ *   → "그 흐름이 이어져 지금 연애는 친구들의 응원 속에 관계가 즐겁게 무르익는 흐름 속에 있어요."
  */
 const TEMPLATES: Record<Topic, [string, string, string]> = {
   love: [
-    '지난 연애와 관계에는 {m} 시간이 있었어요. 그 경험이 지금 마음의 바탕이 되었어요.',
-    '지금 당신의 연애는 {m} 흐름 속에 있어요.',
-    '앞으로 마음의 흐름은 {m} 쪽으로 움직일 가능성이 커요.',
+    '지난 연애와 관계에서는 {m} 시간을 지나왔어요.',
+    '{c} 지금 연애는 {m} 흐름 속에 있어요.',
+    '{c} 앞으로 마음의 흐름은 {m} 쪽으로 이어질 가능성이 커요.',
   ],
   money: [
-    '지금까지 돈과 관련해서는 {m} 시기를 지나왔어요. 그때의 습관이 지금의 재정에 남아 있어요.',
-    '현재 금전 상황은 {m} 흐름 속에 있어요.',
-    '앞으로 금전운은 {m} 쪽으로 흘러갈 가능성이 커요.',
+    '지금까지 돈 문제에서는 {m} 시기를 지나왔어요.',
+    '{c} 지금 금전 상황은 {m} 흐름 속에 있어요.',
+    '{c} 앞으로 금전운은 {m} 쪽으로 흘러갈 가능성이 커요.',
   ],
   career: [
-    '지금까지의 공부와 일에는 {m} 시간이 있었어요. 그 경험이 지금의 실력이 되었어요.',
-    '지금 진로 앞에서 당신은 {m} 흐름 속에 있어요.',
-    '앞으로의 진로는 {m} 쪽으로 열릴 가능성이 커요.',
+    '지금까지의 공부와 일에서는 {m} 시간을 지나왔어요.',
+    '{c} 지금 진로는 {m} 흐름 속에 있어요.',
+    '{c} 앞으로의 진로는 {m} 쪽으로 열릴 가능성이 커요.',
   ],
 };
+
+/**
+ * 연결 말: [앞 카드 방향][지금 카드 방향] (0 = 정방향, 1 = 역방향)
+ * - 현재 자리: 과거 → 현재가 어떻게 이어지는지
+ * - 미래 자리: 현재 → 미래가 어떻게 이어지는지
+ */
+const LINK_NOW = [
+  ['그 흐름이 이어져', '하지만'], // 과거 정 → 현재 정 / 역
+  ['그 시기를 지나', '그 여운이 아직 남아'], // 과거 역 → 현재 정 / 역
+];
+const LINK_FUTURE = [
+  ['이 기운이 계속된다면', '다만 방심하면'], // 현재 정 → 미래 정 / 역
+  ['지금의 고비를 넘기면', '지금 상황을 돌보지 않으면'], // 현재 역 → 미래 정 / 역
+];
+
+/** 종합 한 줄 맨 앞에 붙는 주제 이름 (조사 포함) */
+const TOPIC_WORD: Record<Topic, string> = { love: '연애는', money: '금전운은', career: '진로는' };
 
 /** 행동 제안 칸의 주제별 제목 (결과 화면에서 사용) */
 export const ACTION_TITLE: Record<Topic, string> = {
@@ -87,21 +117,30 @@ const SUIT_THEME: Record<Suit, string> = {
  * [AI 도움: Claude]
  */
 function withRo(word: string): string {
-  const code = word.charCodeAt(word.length - 1) - 0xac00;
-  if (code < 0 || code > 11171) return `${word}로`; // 한글이 아니면 "로"
-  const jong = code % 28; // 받침 번호 (0 = 받침 없음, 8 = ㄹ)
+  const jong = finalConsonant(word);
   return jong === 0 || jong === 8 ? `${word}로` : `${word}으로`;
+}
+
+/** 받침이 있으면 "을", 없으면 "를" */
+function withEul(word: string): string {
+  return finalConsonant(word) === 0 ? `${word}를` : `${word}을`;
+}
+
+/** 마지막 글자의 받침 번호 (0 = 받침 없음, 8 = ㄹ). 한글이 아니면 0 */
+function finalConsonant(word: string): number {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return code < 0 || code > 11171 ? 0 : code % 28;
 }
 
 /**
  * 세 카드를 모두 반영한 종합 한 줄 + 덧붙임 설명을 만드는 함수
- * - 한 줄: "{과거 키워드}에서 {현재 키워드}로 이어진 흐름이 {미래 키워드}로 향하고 있어요."
+ * - 한 줄: "{주제}는 {과거 키워드}에서 출발해 {현재 키워드}를 지나, {미래 키워드}로 나아가는 흐름이에요."
  * - 설명(최대 2개): 메이저 2장 이상 / 같은 슈트 2장 이상 / 역방향 개수 / 미래 카드 방향 순으로 골라 붙임
  * [AI 도움: Claude] 규칙 설계·작성
  */
-function buildSummary(ids: number[], reversed: boolean[], sides: MeaningSide[]) {
+function buildSummary(topic: Topic, ids: number[], reversed: boolean[], sides: MeaningSide[]) {
   const [past, now, future] = sides.map((s) => s.keywords[0]);
-  const summary = `${past}에서 ${withRo(now)} 이어진 흐름이 ${withRo(future)} 향하고 있어요.`;
+  const summary = `${TOPIC_WORD[topic]} ${past}에서 출발해 ${withEul(now)} 지나, ${withRo(future)} 나아가는 흐름이에요.`;
 
   const notes: string[] = [];
   const cards = ids.map((id) => DECK[id]);
@@ -141,23 +180,31 @@ export function interpretReading(session: TarotSession): TarotReading | null {
   if (session.picked.length < 3 || session.reversed.length === 0) return null;
   const ids = session.picked.slice(0, 3);
   const reversed = ids.map((id) => session.reversed[id]);
-  const sides = ids.map((id, k) => getMeaning(id, reversed[k]));
+  const sides = ids.map((id, k) => getMeaning(id, reversed[k])); // 키워드용
+  const lines = ids.map((id) => TOPIC_DATA[session.topic][id]); // 주제별 의미·행동
   const templates = TEMPLATES[session.topic];
+  const dir = reversed.map((r) => (r ? 1 : 0));
 
-  const cards: CardReading[] = ids.map((id, k) => ({
-    position: POSITION_LABELS[k],
-    card: DECK[id],
-    reversed: reversed[k],
-    keywords: sides[k].keywords,
-    text: templates[k].replace('{m}', sides[k].meaning),
-    action: k === 2 ? sides[k].action : undefined,
-  }));
+  // 자리별 연결 말 (과거는 첫 문장이라 없음)
+  const links = ['', LINK_NOW[dir[0]][dir[1]], LINK_FUTURE[dir[1]][dir[2]]];
+
+  const cards: CardReading[] = ids.map((id, k) => {
+    const [upM, upA, revM, revA] = lines[k];
+    return {
+      position: POSITION_LABELS[k],
+      card: DECK[id],
+      reversed: reversed[k],
+      keywords: sides[k].keywords,
+      text: templates[k].replace('{c}', links[k]).replace('{m}', reversed[k] ? revM : upM),
+      action: k === 2 ? (reversed[k] ? revA : upA) : undefined,
+    };
+  });
 
   return {
     topic: session.topic,
     topicLabel: TOPIC_LABELS[session.topic],
     question: session.question,
     cards,
-    ...buildSummary(ids, reversed, sides),
+    ...buildSummary(session.topic, ids, reversed, sides),
   };
 }
