@@ -1,5 +1,6 @@
 // 결과 화면: 대표 유형 → 손금 그림 + 운세 지표 → 손 모양 → 3대 손금 → 손가락 → 유형 도감 → 계산 방법
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import P5Canvas from '../../../components/P5Canvas';
 import type { PalmResult } from '../analyzePalm';
 import {
@@ -273,6 +274,10 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
           다시 하기
         </button>
         <DownloadButton targetId="palm-result" card={<PalmShareCard result={result} choice={choice} />} />
+        {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 */}
+        <Link to="/" className="btn palm-btn-sub" onClick={() => window.scrollTo(0, 0)}>
+          메인으로
+        </Link>
       </div>
     </>
   );
