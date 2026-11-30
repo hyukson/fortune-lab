@@ -312,7 +312,20 @@
   color: var(--color-text);
 }
 .zodiac-actions {
+  display: flex;
+  flex-wrap: wrap; /* 좁은 화면에서는 아래 줄로 내려감 */
+  gap: 10px;
   margin-top: 16px;
+}
+/* 메인으로 가기: 저장 버튼과 구분되게 테두리만 있는 버튼 */
+.zodiac-home-btn {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-gold);
+  color: var(--color-gold);
+}
+.zodiac-home-btn:hover {
+  background: color-mix(in srgb, var(--color-gold) 15%, transparent);
+  color: var(--color-gold-hover);
 }
 
 /* ---------- 순위표 · 기록 ---------- */

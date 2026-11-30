@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import PageLayout from '../../components/PageLayout';
 import { saveFortuneResult } from '../chatbot/resultStore';
 import DownloadButton from '../download/DownloadButton';
@@ -182,6 +183,8 @@ export default function ZodiacPage() {
 
           <div className="zodiac-actions">
             <DownloadButton targetId="zodiac-result" />
+            {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 */}
+            <Link to="/" className="btn zodiac-home-btn" onClick={() => window.scrollTo(0, 0)}>메인으로 가기</Link>
           </div>
         </>
       )}
