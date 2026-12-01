@@ -189,7 +189,7 @@ export default function TarotPage() {
     const r = interpretReading(sample);
     return (
       <PageLayout title="타로 결과 (미리보기)" desc="개발용: 주소의 cards·rev·topic 값을 바꿔 확인">
-        {r && <TarotResult reading={r} onBackToCards={() => {}} onNewReading={() => {}} />}
+        {r && <TarotResult reading={r} onNewReading={() => {}} />}
       </PageLayout>
     );
   }
@@ -249,7 +249,7 @@ export default function TarotPage() {
   if (view === 'result' && reading) {
     return (
       <PageLayout title="타로 결과" desc="세 장의 카드가 들려주는 이야기">
-        <TarotResult reading={reading} onBackToCards={resume} onNewReading={goToSelect} />
+        <TarotResult reading={reading} onNewReading={goToSelect} />
       </PageLayout>
     );
   }

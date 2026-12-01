@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import DownloadButton from '../../download/DownloadButton';
 import type { Analysis, Reading } from '../types';
 import DevPanel from './DevPanel';
@@ -83,6 +84,10 @@ export default function ResultStep({ analysis, onRetry }: Props) {
       <div className="face-actions">
         <DownloadButton targetId="face-result" card={<FaceShareCard analysis={analysis} />} />
         <button className="face-btn-ghost" onClick={onRetry}>다시 하기</button>
+        {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 (손금·별자리와 같은 버튼, 장진영 추가) */}
+        <Link to="/" className="face-btn-ghost face-btn-link" onClick={() => window.scrollTo(0, 0)}>
+          메인으로 가기
+        </Link>
       </div>
 
       <DevPanel data={{ ...analysis.metrics, ...analysis.quality }}>

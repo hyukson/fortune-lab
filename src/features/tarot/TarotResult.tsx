@@ -4,6 +4,7 @@
 // [AI 사용 표시] 이 파일은 Claude(AI)의 도움을 받아 작성했습니다.
 
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import type p5 from 'p5';
 import P5Canvas from '../../components/P5Canvas';
 import { drawCardFront } from './drawCard';
@@ -71,7 +72,6 @@ function ResultCard({ reading, topic }: { reading: CardReading; topic: TarotRead
 
 type Props = {
   reading: TarotReading;
-  onBackToCards: () => void; // 카드 화면으로 돌아가기
   onNewReading: () => void; // 처음(주제 선택)으로
 };
 
@@ -79,7 +79,7 @@ type Props = {
  * 결과 화면 전체
  * [AI 도움: Claude]
  */
-export default function TarotResult({ reading, onBackToCards, onNewReading }: Props) {
+export default function TarotResult({ reading, onNewReading }: Props) {
   return (
     <>
       <section id="tarot-result" className="tarot-result">
@@ -103,12 +103,13 @@ export default function TarotResult({ reading, onBackToCards, onNewReading }: Pr
 
       <div className="tarot-result-actions">
         <DownloadButton targetId="tarot-result" card={<TarotShareCard reading={reading} />} />
-        <button type="button" className="tarot-ghost-btn" onClick={onBackToCards}>
-          카드 다시 보기
-        </button>
-        <button type="button" className="btn" onClick={onNewReading}>
+        <button type="button" className="btn tarot-outline-btn" onClick={onNewReading}>
           새 리딩 시작하기
         </button>
+        {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 (손금·별자리·관상과 같은 버튼) */}
+        <Link to="/" className="btn tarot-outline-btn" onClick={() => window.scrollTo(0, 0)}>
+          메인으로 가기
+        </Link>
       </div>
     </>
   );

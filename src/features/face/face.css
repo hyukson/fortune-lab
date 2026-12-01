@@ -130,6 +130,13 @@
   background: var(--face-gold-soft);
   color: var(--color-gold-hover);
 }
+/* 링크(<a>)를 버튼과 똑같이 보이게 (메인으로 가기) */
+.face-btn-link {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
 
 /* ── 안내 화면 ────────────────────────────────── */
 .face-drop {
