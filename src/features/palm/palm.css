@@ -58,8 +58,14 @@
   height: 100%;
   object-fit: cover;
 }
-.palm-video.is-mirrored {
-  transform: scaleX(-1); /* 앞면 카메라는 거울처럼 보이게 */
+/* 카메라 원본 영상: 화면에는 안 보이게 숨기고(재생은 계속) 캔버스(.palm-video)에 직접 그림 */
+.palm-video-src {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .palm-headline {
@@ -308,6 +314,11 @@ a.btn.palm-btn-sub {
   width: 80%;
   height: 92%;
   pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+/* 손을 찾으면 고정 점선은 숨기고, 캔버스가 손 윤곽을 따라 점선을 그림 */
+.palm-camera-guide.is-hidden {
+  opacity: 0;
 }
 .palm-camera-guide .palm-guide-outline rect {
   stroke: var(--color-text);
@@ -1053,3 +1064,4 @@ a.btn.palm-btn-sub {
   background: var(--color-card);
   line-height: 0;
 }
+
