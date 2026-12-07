@@ -131,6 +131,60 @@
   }
 }
 
+/* 이미 본 운세: 이름 옆 작은 붉은 도장 + 설명 자리에 지난 결과 */
+.home-done {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 12px;
+  vertical-align: middle;
+  border: 2px solid var(--color-gold);
+  border-radius: var(--radius);
+  color: var(--color-gold);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  transform: rotate(-8deg);
+  animation: home-done-in 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes home-done-in {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.8);
+  }
+}
+.home-row.is-done .home-desc {
+  min-width: 0; /* grid 안에서 말줄임(…)이 되려면 필요 */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis; /* 타로처럼 긴 결과 제목은 한 줄로 자름 */
+}
+.home-desc-label {
+  margin-right: 6px;
+  color: var(--color-gold);
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .home-row:hover .home-done,
+  .home-row:hover .home-desc-label {
+    color: var(--color-bg);
+    border-color: var(--color-bg);
+  }
+}
+.home-progress {
+  margin: -44px 0 56px;
+  color: var(--color-sub);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+}
+.home-progress b {
+  color: var(--color-gold);
+}
+
 /* AI 운세 상담은 목록 아래에 가운데 정렬 */
 .home .chatbot {
   align-self: center;
@@ -203,6 +257,7 @@
 @media (prefers-reduced-motion: reduce) {
   .home-title,
   .home-seal,
+  .home-done,
   .home-row {
     animation: none;
   }
