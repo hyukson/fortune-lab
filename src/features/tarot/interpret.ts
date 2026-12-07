@@ -139,7 +139,13 @@ function finalConsonant(word: string): number {
  * [AI 도움: Claude] 규칙 설계·작성
  */
 function buildSummary(topic: Topic, ids: number[], reversed: boolean[], sides: MeaningSide[]) {
-  const [past, now, future] = sides.map((s) => s.keywords[0]);
+  // 세 카드의 첫 키워드. 앞에서 이미 쓴 단어와 겹치면 그 카드의 다음 키워드를 씀 (예: "성공 … 성공" 방지)
+  const used: string[] = [];
+  const [past, now, future] = sides.map((s) => {
+    const word = s.keywords.find((k) => !used.includes(k)) ?? s.keywords[0];
+    used.push(word);
+    return word;
+  });
   const summary = `${TOPIC_WORD[topic]} ${past}에서 출발해 ${withEul(now)} 지나, ${withRo(future)} 나아가는 흐름이에요.`;
 
   const notes: string[] = [];

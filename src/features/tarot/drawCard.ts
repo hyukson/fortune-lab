@@ -89,10 +89,16 @@ export function drawCardBack(p: p5, w: number, h: number): void {
   p.fill(...PALETTE.bg, 120);
   p.rect(0, 0, w * 0.86, h * 0.9, w * 0.04);
 
+  // 안쪽 테두리를 인주 빨강으로 한 번 더 둘러서 카드가 또렷하게 보이게
+  p.noFill();
+  p.stroke(...PALETTE.accent);
+  p.strokeWeight(Math.max(1, w * 0.014));
+  p.rect(0, 0, w * 0.8, h * 0.85, w * 0.035);
+
   // 원 3개 (바깥 원만 진하게, 나머지는 옅게)
   const R = w * 0.34;
   p.noFill();
-  p.stroke(...PALETTE.gold, 210);
+  p.stroke(...PALETTE.gold, 240);
   p.strokeWeight(Math.max(0.8, w * 0.012));
   p.circle(0, 0, R * 2);
   p.stroke(...PALETTE.gold, 110);
@@ -113,14 +119,17 @@ export function drawCardBack(p: p5, w: number, h: number): void {
 
   // 바깥 원 위에 대각선 방향으로 작은 행성 4개 (색은 금·연보라·흰색 섞어서)
   p.noStroke();
-  const dots = [PALETTE.gold, PALETTE.sub, PALETTE.text, PALETTE.gold];
+  const dots = [PALETTE.accent, PALETTE.gold, PALETTE.accent, PALETTE.gold]; // 빨강·한지색 번갈아
   dots.forEach((c, i) => {
     const a = p.PI / 4 + (i * p.TWO_PI) / 4;
     p.fill(...c);
     p.circle(Math.cos(a) * R, Math.sin(a) * R, w * 0.05);
   });
 
-  // 가운데 초승달 (카드는 작아서 빛 번짐은 뺐음)
+  // 가운데: 인주 빨강 원 위에 한지색 초승달 (도장처럼 눈에 띄게)
+  p.noStroke();
+  p.fill(...PALETTE.accent);
+  p.circle(0, 0, R * 0.95);
   drawCrescent(p, 0, 0, R * 0.32, false);
 
   // 위아래에 반짝이는 별, 네 모서리에 작은 별 장식
@@ -171,9 +180,9 @@ function drawFlourish(p: p5, x: number, y: number, s: number, sx: number, sy: nu
   p.bezier(0, s, 0, s * 0.25, s * 0.25, 0, s, 0); // 모서리를 감싸는 큰 곡선
   p.bezier(s * 0.18, s * 0.18, s * 0.6, s * 0.12, s * 0.55, s * 0.55, s * 0.3, s * 0.45); // 안쪽 소용돌이
   p.noStroke();
-  p.fill(...PALETTE.gold);
-  p.circle(s * 0.3, s * 0.45, s * 0.1);
-  p.fill(...mix(PALETTE.gold, PALETTE.card, 0.3));
+  p.fill(...PALETTE.accent); // 소용돌이 끝 점: 인주 빨강
+  p.circle(s * 0.3, s * 0.45, s * 0.12);
+  p.fill(...mix(PALETTE.accent, PALETTE.card, 0.15)); // 잎도 붉게
   p.ellipse(s * 0.75, s * 0.12, s * 0.28, s * 0.12); // 잎
   p.ellipse(s * 0.12, s * 0.75, s * 0.12, s * 0.28);
   p.pop();
@@ -192,7 +201,7 @@ function drawPillars(p: p5, w: number, h: number) {
   for (const sx of [-1, 1]) {
     p.line(sx * x, y1, sx * x, y2);
     p.noStroke();
-    p.fill(...PALETTE.gold);
+    p.fill(...PALETTE.accent); // 기둥 마디 마름모: 인주 빨강
     for (let k = 0; k <= 3; k++) {
       const y = y1 + ((y2 - y1) * k) / 3;
       const d = w * 0.018;
@@ -232,14 +241,14 @@ function drawArchBackground(p: p5, ctx: CanvasRenderingContext2D, w: number, h: 
 function drawMedallion(p: p5, w: number, h: number, label: string) {
   const y = ARCH.top * h;
   const r = 0.085 * w;
-  p.fill(...PALETTE.card);
+  p.fill(...PALETTE.accent); // 인주 도장처럼 빨간 원판
   p.stroke(...PALETTE.gold);
   p.strokeWeight(Math.max(0.8, w * 0.012));
   p.circle(0, y, r * 2);
-  p.stroke(...PALETTE.gold, 120);
+  p.stroke(...PALETTE.gold, 170);
   p.circle(0, y, r * 1.6);
   p.noStroke();
-  p.fill(...PALETTE.gold);
+  p.fill(...PALETTE.text);
   p.textAlign(p.CENTER, p.CENTER);
   p.textFont(CANVAS_SERIF);
   p.textStyle(p.BOLD);
@@ -258,7 +267,7 @@ function drawBanner(p: p5, w: number, h: number, title: string, subtitle: string
   const bw = 0.34 * w;
   const drop = 0.015 * h;
   // 꼬리 (띠보다 조금 아래, 조금 어둡게)
-  p.fill(...mix(PALETTE.card, PALETTE.bg, 0.5));
+  p.fill(...mix(PALETTE.accent, PALETTE.bg, 0.45)); // 꼬리: 어두운 빨강 (접힌 뒷면)
   p.stroke(...PALETTE.gold, 200);
   p.strokeWeight(Math.max(0.7, w * 0.008));
   for (const s of [-1, 1]) {
@@ -270,14 +279,14 @@ function drawBanner(p: p5, w: number, h: number, title: string, subtitle: string
     p.vertex(s * bw * 0.85, y + bh / 2 + drop);
     p.endShape(p.CLOSE);
   }
-  // 가운데 띠
-  p.fill(...PALETTE.card);
+  // 가운데 띠: 인주 빨강 + 한지색 이름
+  p.fill(...PALETTE.accent);
   p.stroke(...PALETTE.gold);
   p.strokeWeight(Math.max(0.8, w * 0.012));
   p.rectMode(p.CENTER);
   p.rect(0, y, bw * 2, bh, w * 0.01);
   p.noStroke();
-  p.fill(...PALETTE.gold);
+  p.fill(...PALETTE.text);
   p.textAlign(p.CENTER, p.CENTER);
   p.textStyle(p.BOLD);
   fitText(p, title, 0, y + bh * 0.04, bw * 1.8, bh * 0.55);
@@ -359,8 +368,8 @@ export function drawCardFront(p: p5, card: TarotCard, w: number, h: number, reve
   ctx.lineWidth = Math.max(1, w * 0.014);
   archPath(ctx, w, h);
   ctx.stroke();
-  ctx.strokeStyle = rgba(PALETTE.gold, 0.45);
-  ctx.lineWidth = Math.max(0.6, w * 0.006);
+  ctx.strokeStyle = rgba(PALETTE.accent, 0.95); // 안쪽 선은 인주 빨강 (뒷면 빨간 테두리와 짝)
+  ctx.lineWidth = Math.max(0.8, w * 0.009);
   archPath(ctx, w, h, w * 0.022);
   ctx.stroke();
   p.pop();

@@ -1,18 +1,22 @@
 // p5 캔버스용 색상표
-// p5 캔버스 안에서는 CSS 변수를 쓸 수 없어서 theme.css와 "같은 값"을 RGB로 적어 둡니다.
+// p5 캔버스 안에서는 CSS 변수를 쓸 수 없어서 theme.css 색을 RGB로 적어 둡니다.
 // (theme.css 색이 바뀌면 여기도 같이 바꿔주세요. 새 색은 만들지 않고, 투명도·섞기로만 변화를 줍니다)
+//
+// 사이트 디자인 "한지와 인주"에 맞춘 "먹색 카드": 먹(검정) 바탕 위에 한지색 선
+//   → 한지색 페이지 위에 검은 카드가 놓인 느낌. 이름(gold 등)은 예전 코드와 맞추려고 그대로 둠
 //
 // [AI 사용 표시] Claude(AI)의 도움을 받아 작성
 
 export type RGB = [number, number, number];
 
-export const PALETTE: Record<'bg' | 'card' | 'gold' | 'goldHover' | 'text' | 'sub', RGB> = {
-  bg: [16, 12, 24], // --color-bg
-  card: [36, 24, 46], // --color-card
-  gold: [235, 196, 123], // --color-gold
-  goldHover: [246, 217, 155], // --color-gold-hover
-  text: [247, 238, 223], // --color-text
-  sub: [201, 181, 211], // --color-sub
+export const PALETTE: Record<'bg' | 'card' | 'gold' | 'goldHover' | 'text' | 'sub' | 'accent', RGB> = {
+  bg: [27, 24, 21], // 먹 (--color-text) — 카드·카드 화면의 어두운 바탕
+  card: [44, 39, 34], // 먹에 한지를 조금 섞은 색 — 카드 안쪽 판
+  gold: [236, 229, 214], // 한지 (--color-bg) — 카드의 선·장식
+  goldHover: [247, 243, 234], // 밝은 종이 (--color-paper) — 빛나는 곳
+  text: [247, 243, 234], // 밝은 종이 (--color-paper) — 어두운 바탕 위 글자
+  sub: [150, 141, 128], // 한지와 먹을 섞은 회색 — 보조 선·글자
+  accent: [196, 55, 42], // 인주 빨강 (--color-gold #c4372a) — 카드 뒷면 포인트
 };
 
 /**

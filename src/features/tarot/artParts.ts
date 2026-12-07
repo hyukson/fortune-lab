@@ -52,9 +52,9 @@ export function withGlow(p: p5, c: RGB, blur: number, draw: () => void) {
  */
 export function drawHalo(p: p5, x: number, y: number, r: number) {
   p.noStroke();
-  p.fill(...G, 22);
+  p.fill(...PALETTE.accent, 40); // 바깥은 은은한 붉은 빛
   p.circle(x, y, r * 2.6);
-  p.fill(...G, 35);
+  p.fill(...PALETTE.accent, 60);
   p.circle(x, y, r * 1.6);
   p.stroke(...G, 70);
   p.strokeWeight(1);
@@ -87,7 +87,7 @@ export function drawRose(p: p5, x: number, y: number, r: number) {
   p.fill(...mix(G, PALETTE.card, 0.4));
   p.ellipse(x - r * 1.3, y + r * 0.6, r * 1.4, r * 0.6);
   p.ellipse(x + r * 1.3, y + r * 0.6, r * 1.4, r * 0.6);
-  p.fill(...G, 210);
+  p.fill(...PALETTE.accent, 235); // 꽃잎: 인주 빨강
   for (let i = 0; i < 5; i++) {
     const a = (i * TAU) / 5 - Math.PI / 2;
     p.circle(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.9);
@@ -102,7 +102,7 @@ export function drawRose(p: p5, x: number, y: number, r: number) {
  */
 export function drawFlame(p: p5, x: number, y: number, s: number) {
   p.noStroke();
-  p.fill(...PALETTE.goldHover, 230);
+  p.fill(...PALETTE.accent, 240); // 불꽃 겉: 인주 빨강
   p.beginShape();
   p.vertex(x, y - s);
   p.bezierVertex(x + s * 0.5, y - s * 0.4, x + s * 0.5, y + s * 0.3, x, y + s * 0.3);
@@ -302,7 +302,7 @@ export const TONE = {
   stone: mix(PALETTE.card, PALETTE.sub, 0.3), // 기둥·바위
   leaf: mix(PALETTE.card, PALETTE.sub, 0.35), // 나뭇잎·구름
   light: mix(PALETTE.text, PALETTE.sub, 0.35), // 흰 옷
-  warm: mix(PALETTE.card, PALETTE.gold, 0.3), // 붉은 옷 대신 쓰는 따뜻한 색
+  warm: mix(PALETTE.accent, PALETTE.card, 0.25), // 붉은 옷 (인주 빨강을 먹에 조금 섞음)
 };
 
 /**
