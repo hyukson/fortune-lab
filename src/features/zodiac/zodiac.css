@@ -448,3 +448,32 @@
     grid-template-columns: 1fr; /* 좁은 화면에서는 분야별 운세를 한 줄에 하나씩 */
   }
 }
+
+/* ---------- 저장용 카드 (DownloadButton의 card, 928×1005 고정) ----------
+ * 화면 결과와 같은 내용을 그리되, 휴대폰에서도 PC 화면 모양 그대로 저장되도록
+ * 위의 휴대폰용 규칙을 되돌림 → 손금·관상·타로와 같은 1968×2226 이미지 */
+.dl-card:has(> .zodiac-share) {
+  padding: 0;
+  border: none;
+}
+.zodiac-share {
+  height: 100%;
+  margin: 0;
+  padding: 28px 28px 24px;
+  animation: none;
+}
+/* 내용이 긴 날에도 카드 안에 들어가도록 제목 위 간격을 조금 줄임 */
+.zodiac-share .zodiac-subtitle {
+  margin-top: 26px;
+}
+.zodiac-share .zodiac-notice {
+  margin-top: 16px;
+}
+.zodiac-share .zodiac-rank-box {
+  margin-left: auto;
+  flex-basis: auto;
+  text-align: right;
+}
+.zodiac-share .zodiac-areas {
+  grid-template-columns: repeat(2, 1fr);
+}

@@ -92,7 +92,6 @@ export default function ChatbotSection() {
     <section className="chatbot" aria-labelledby="chatbot-title">
       <header className="chatbot-head">
         <h2 id="chatbot-title">AI 운세 상담</h2>
-        <span className="chatbot-badge">베타</span>
       </header>
 
       {/* 불러온 테스트 결과 현황 — 안 본 테스트는 누르면 그 페이지로 이동 */}
@@ -161,7 +160,7 @@ export default function ChatbotSection() {
       <p className="chatbot-note">
         {AI_ENABLED
           ? 'AI(Claude)가 본 테스트 결과를 바탕으로 답해요 · 질문과 테스트 결과가 AI 서버로 전송돼요 · 엔터테인먼트 목적의 콘텐츠입니다'
-          : '아직 AI가 아니라 준비된 문장으로 답하는 베타 버전이에요 · 엔터테인먼트 목적의 콘텐츠입니다'}
+          : '불러온 운세 결과를 바탕으로 답해요 · 엔터테인먼트 목적의 콘텐츠입니다'}
       </p>
     </section>
   );

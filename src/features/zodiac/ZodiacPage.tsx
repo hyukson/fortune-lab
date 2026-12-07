@@ -42,6 +42,75 @@ function ChangeBadge({ change, long = false }: { change: number; long?: boolean 
   return <span className="zodiac-change">—{long && ' 변동 없음'}</span>;
 }
 
+/** 결과 내용: 화면의 결과 영역과 저장용 카드가 같이 사용 */
+function ResultBody({ fortune }: { fortune: Fortune }) {
+  return (
+    <>
+      <p className="zodiac-eyebrow">Today's Horoscope</p>
+      <p className="zodiac-date">{formatDate(fortune.date)}</p>
+
+      <div className="zodiac-hero">
+        <span className="zodiac-symbol" aria-hidden="true">{fortune.sign.symbol}</span>
+        <div>
+          <p className="zodiac-sign-name">{fortune.sign.name}</p>
+          <p className="zodiac-sign-period">{fortune.sign.period}</p>
+        </div>
+        <div className="zodiac-rank-box">
+          <p className="zodiac-rank">
+            {fortune.rank}<small>위</small>
+          </p>
+          <p className="zodiac-yesterday">
+            어제 {fortune.yesterdayRank}위 <ChangeBadge change={fortune.change} long />
+          </p>
+        </div>
+      </div>
+
+      <h2 className="zodiac-headline">“{fortune.headline}”</h2>
+      <p className="zodiac-message">{fortune.message}</p>
+
+      <h3 className="zodiac-subtitle"><span>Fortune</span> 분야별 운세</h3>
+      <ul className="zodiac-areas">
+        {AREAS.map(({ key, label, icon }) => (
+          <li key={key} className="zodiac-area">
+            <div className="zodiac-area-head">
+              <span className="zodiac-area-label"><span aria-hidden="true">{icon}</span> {label}</span>
+              <span className="zodiac-stars" aria-label={`5점 중 ${fortune.scores[key]}점`}>
+                {stars(fortune.scores[key])}
+              </span>
+            </div>
+            <p>{fortune.areaMessages[key]}</p>
+          </li>
+      ))}
+      </ul>
+
+      <h3 className="zodiac-subtitle"><span>Advice</span> 오늘의 조언</h3>
+      <p className="zodiac-advice">{fortune.advice}</p>
+
+      <h3 className="zodiac-subtitle"><span>Lucky</span> 오늘의 행운</h3>
+      <div className="zodiac-lucky">
+        <div className="zodiac-lucky-item">
+          <span>행운의 색</span>
+          <strong>{fortune.luckyColor.emoji} {fortune.luckyColor.name}</strong>
+        </div>
+        <div className="zodiac-lucky-item">
+          <span>행운의 아이템</span>
+          <strong>{fortune.luckyItem}</strong>
+        </div>
+        <div className="zodiac-lucky-item">
+          <span>행운의 숫자</span>
+          <strong>{fortune.luckyNumber}</strong>
+        </div>
+        <div className="zodiac-lucky-item">
+          <span>오늘의 행동</span>
+          <strong>{fortune.luckyAction}</strong>
+        </div>
+      </div>
+
+      <p className="zodiac-notice">엔터테인먼트 목적의 콘텐츠입니다.</p>
+    </>
+  );
+}
+
 export default function ZodiacPage() {
   const today = todayString();
   const [birth, setBirth] = useState(() => loadLastBirth());
@@ -117,73 +186,21 @@ export default function ZodiacPage() {
 
           {/* 이 영역이 이미지로 저장됩니다 (DownloadButton targetId) */}
           <section id="zodiac-result" className="zodiac-result">
-            <p className="zodiac-eyebrow">Today's Horoscope</p>
-            <p className="zodiac-date">{formatDate(fortune.date)}</p>
-
-            <div className="zodiac-hero">
-              <span className="zodiac-symbol" aria-hidden="true">{fortune.sign.symbol}</span>
-              <div>
-                <p className="zodiac-sign-name">{fortune.sign.name}</p>
-                <p className="zodiac-sign-period">{fortune.sign.period}</p>
-              </div>
-              <div className="zodiac-rank-box">
-                <p className="zodiac-rank">
-                  {fortune.rank}<small>위</small>
-                </p>
-                <p className="zodiac-yesterday">
-                  어제 {fortune.yesterdayRank}위 <ChangeBadge change={fortune.change} long />
-                </p>
-              </div>
-            </div>
-
-            <h2 className="zodiac-headline">“{fortune.headline}”</h2>
-            <p className="zodiac-message">{fortune.message}</p>
-
-            <h3 className="zodiac-subtitle"><span>Fortune</span> 분야별 운세</h3>
-            <ul className="zodiac-areas">
-              {AREAS.map(({ key, label, icon }) => (
-                <li key={key} className="zodiac-area">
-                  <div className="zodiac-area-head">
-                    <span className="zodiac-area-label"><span aria-hidden="true">{icon}</span> {label}</span>
-                    <span className="zodiac-stars" aria-label={`5점 중 ${fortune.scores[key]}점`}>
-                      {stars(fortune.scores[key])}
-                    </span>
-                  </div>
-                  <p>{fortune.areaMessages[key]}</p>
-                </li>
-              ))}
-            </ul>
-
-            <h3 className="zodiac-subtitle"><span>Advice</span> 오늘의 조언</h3>
-            <p className="zodiac-advice">{fortune.advice}</p>
-
-            <h3 className="zodiac-subtitle"><span>Lucky</span> 오늘의 행운</h3>
-            <div className="zodiac-lucky">
-              <div className="zodiac-lucky-item">
-                <span>행운의 색</span>
-                <strong>{fortune.luckyColor.emoji} {fortune.luckyColor.name}</strong>
-              </div>
-              <div className="zodiac-lucky-item">
-                <span>행운의 아이템</span>
-                <strong>{fortune.luckyItem}</strong>
-              </div>
-              <div className="zodiac-lucky-item">
-                <span>행운의 숫자</span>
-                <strong>{fortune.luckyNumber}</strong>
-              </div>
-              <div className="zodiac-lucky-item">
-                <span>오늘의 행동</span>
-                <strong>{fortune.luckyAction}</strong>
-              </div>
-            </div>
-
-            <p className="zodiac-notice">엔터테인먼트 목적의 콘텐츠입니다.</p>
+            <ResultBody fortune={fortune} />
           </section>
 
           <Comparison fortune={fortune} previous={previous} />
 
           <div className="zodiac-actions">
-            <DownloadButton targetId="zodiac-result" />
+            {/* 휴대폰에서도 같은 크기로 저장되도록 저장용 카드(928×1005 고정)에 같은 내용을 그림 */}
+            <DownloadButton
+              targetId="zodiac-result"
+              card={
+                <div className="zodiac-result zodiac-share">
+                  <ResultBody fortune={fortune} />
+                </div>
+              }
+            />
             {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 */}
             <Link to="/" className="btn zodiac-home-btn" onClick={() => window.scrollTo(0, 0)}>메인으로 가기</Link>
           </div>
