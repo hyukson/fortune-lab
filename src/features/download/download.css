@@ -172,3 +172,109 @@
   font-size: 12px;
   text-align: right;
 }
+
+/* ── "내 운세 한 장으로 저장" 카드 (AllResultsCard.tsx) ── */
+.all-title {
+  font-size: 32px;
+}
+/* 운세 4칸 (2×2) */
+.all-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 24px;
+}
+.all-panel {
+  min-height: 0;
+}
+.all-panel .dl-label {
+  margin-bottom: 8px;
+}
+.all-panel-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.all-panel-summary {
+  margin: 0;
+  color: var(--color-sub);
+  font-size: 13px;
+  line-height: 1.6;
+  /* 칸 높이가 고정이라 요약은 4줄까지만 (넘치면 …) */
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* 칸 아래 분야별 풀이 2줄 (각 2줄까지) */
+.all-panel-topics {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed color-mix(in srgb, var(--color-line) 35%, transparent);
+  display: grid;
+  gap: 6px;
+}
+.all-panel-topics li {
+  font-size: 12.5px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.all-panel-topics b {
+  color: var(--color-gold);
+  font-weight: 700;
+}
+
+/* 아직 안 본 운세는 흐리게 */
+.all-panel.is-empty {
+  opacity: 0.45;
+}
+
+/* 미리보기 팝업 (AllResultsSave.tsx): 화면 전체를 덮는 어두운 배경 + 가운데 카드 */
+.all-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.all-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.all-modal-frame {
+  overflow: hidden;
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--color-text) 50%, transparent);
+}
+.all-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+/* 닫기: 어두운 배경 위에서 보이도록 테두리만 있는 밝은 버튼 */
+.all-modal-close {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-bg);
+  color: var(--color-bg);
+}
+.all-modal-close:hover {
+  background: color-mix(in srgb, var(--color-bg) 15%, transparent);
+  color: var(--color-bg);
+}
+
+/* 메인 화면의 "내 운세 한 장으로 보기" 버튼 자리 */
+.all-save {
+  display: flex;
+  justify-content: center;
+  margin: -32px 0 48px;
+}

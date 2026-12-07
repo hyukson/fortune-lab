@@ -216,8 +216,8 @@ a.chatbot-chip:hover {
 .chatbot-note {
   margin: 0;
   color: var(--color-sub);
-  font-family: var(--font-serif);
-  font-size: 0.78rem;
+  font-family: var(--font); /* 대화창·입력칸·아래 안내 문구와 같은 고딕으로 통일 */
+  font-size: 0.8rem;
   text-align: left;
   word-break: keep-all;
 }

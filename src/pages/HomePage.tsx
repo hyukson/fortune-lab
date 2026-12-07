@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import ChatbotSection from '../features/chatbot/ChatbotSection'; // AI 운세 상담 (김예진)
 import type { FortuneKind } from '../features/chatbot/resultStore';
 import { useSavedResults } from '../hooks/useSavedResults';
+import AllResultsSave from '../features/download/AllResultsSave'; // 네 가지 결과 한 장으로 보기·저장 (장진영)
 import './HomePage.css';
 
 // 메인 페이지 (디자인 콘셉트 "한지와 인주")
@@ -102,6 +103,12 @@ export default function HomePage() {
           네 가지 중 <b>{doneCount}</b>가지를 봤어요
           {doneCount < MENUS.length ? ' · 모두 보면 AI 상담이 더 자세해져요' : ' · 아래 AI 상담에서 종합 풀이를 받아 보세요'}
         </p>
+      )}
+      {/* 본 결과가 있으면: 네 가지 결과를 팝업으로 미리 본 뒤 이미지 한 장으로 저장 (src/features/download/AllResultsSave.tsx) */}
+      {doneCount > 0 && (
+        <div className="all-save">
+          <AllResultsSave saved={saved} />
+        </div>
       )}
 
       <ChatbotSection />
