@@ -104,3 +104,113 @@ a {
     font-size: 0.95rem;
   }
 }
+
+/* 결과 화면 맨 아래 "이어서 보기" (components/NextSteps.tsx) */
+.next-steps {
+  width: 100%;
+  margin-top: 48px;
+  text-align: left;
+}
+.next-steps-title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+.next-steps-title em {
+  margin-left: 10px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--color-sub);
+}
+.next-steps-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-line);
+}
+.next-steps-list li + li {
+  border-left: 1px solid var(--color-line);
+}
+.next-steps-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 16px 18px;
+  transition: background 0.2s, color 0.2s;
+}
+.next-steps-item strong {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.4rem;
+}
+.next-steps-item > span {
+  color: var(--color-sub);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+}
+.next-steps-done {
+  margin-left: 8px;
+  padding: 1px 5px;
+  border: 1.5px solid var(--color-gold);
+  color: var(--color-gold);
+  font-family: var(--font);
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.next-steps-chat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: -1px;
+  padding: 16px 18px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-family: var(--font-serif);
+  transition: background 0.2s;
+}
+.next-steps-chat strong {
+  margin-right: 8px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.1rem;
+}
+.next-steps-item:focus-visible,
+.next-steps-chat:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .next-steps-item:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .next-steps-item:hover > span {
+    color: color-mix(in srgb, var(--color-bg) 75%, transparent);
+  }
+  .next-steps-chat:hover {
+    background: var(--color-gold);
+  }
+}
+@media (max-width: 760px) {
+  .next-steps-list {
+    grid-template-columns: 1fr;
+  }
+  .next-steps-list li + li {
+    border-left: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .next-steps-item {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+}

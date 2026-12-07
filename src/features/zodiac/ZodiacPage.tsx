@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from '../../components/PageLayout';
 import { saveFortuneResult } from '../chatbot/resultStore';
+import NextSteps from '../../components/NextSteps';
 import DownloadButton from '../download/DownloadButton';
 import { formatDate, getDailyRanking, getFortune, todayString, type Fortune, type Scores } from './fortune';
 import ZodiacSky from './ZodiacSky';
@@ -210,6 +211,9 @@ export default function ZodiacPage() {
             {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 */}
             <Link to="/" className="btn zodiac-home-btn" onClick={() => window.scrollTo(0, 0)}>메인으로 가기</Link>
           </div>
+
+          {/* 다른 운세 · AI 상담으로 이어지는 길 (공용 components/NextSteps) */}
+          <NextSteps current="zodiac" />
         </>
       )}
 

@@ -10,6 +10,7 @@ import P5Canvas from '../../components/P5Canvas';
 import { drawCardFront } from './drawCard';
 import { ACTION_TITLE, type CardReading, type TarotReading } from './interpret';
 import { CANVAS_FONT, PALETTE } from './palette';
+import NextSteps from '../../components/NextSteps';
 import DownloadButton from '../download/DownloadButton';
 import TarotShareCard from './TarotShareCard';
 
@@ -111,6 +112,9 @@ export default function TarotResult({ reading, onNewReading }: Props) {
           메인으로 가기
         </Link>
       </div>
+
+      {/* 다른 운세 · AI 상담으로 이어지는 길 (공용 components/NextSteps) */}
+      <NextSteps current="tarot" />
     </>
   );
 }

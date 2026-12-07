@@ -1,12 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import ChatbotSection from '../features/chatbot/ChatbotSection'; // AI 운세 상담 (김예진)
-import {
-  loadFortuneResults,
-  RESULTS_CHANGED,
-  type FortuneKind,
-  type FortuneResult,
-} from '../features/chatbot/resultStore';
+import type { FortuneKind } from '../features/chatbot/resultStore';
+import { useSavedResults } from '../hooks/useSavedResults';
 import './HomePage.css';
 
 // 메인 페이지 (디자인 콘셉트 "한지와 인주")
@@ -19,29 +15,6 @@ const MENUS: { to: string; kind: FortuneKind; no: string; title: string; desc: s
   { to: '/tarot', kind: 'tarot', no: '四', title: '타로', desc: '일흔여덟 장에서 뽑은 세 장의 이야기' },
 ];
 
-/**
- * 이미 본 운세 결과 (AI 운세 상담용 결과 보관함을 같이 읽음)
- * 결과가 저장·삭제되면(같은 탭: RESULTS_CHANGED, 다른 탭: storage 이벤트) 바로 다시 읽음
- */
-function useSavedResults() {
-  const read = () => {
-    const map: Partial<Record<FortuneKind, FortuneResult>> = {};
-    for (const r of loadFortuneResults()) map[r.kind] = r;
-    return map;
-  };
-  const [saved, setSaved] = useState(read);
-  useEffect(() => {
-    const update = () => setSaved(read());
-    window.addEventListener(RESULTS_CHANGED, update);
-    window.addEventListener('storage', update);
-    return () => {
-      window.removeEventListener(RESULTS_CHANGED, update);
-      window.removeEventListener('storage', update);
-    };
-  }, []);
-  return saved;
-}
-
 function today() {
   const d = new Date();
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
@@ -49,6 +22,17 @@ function today() {
 
 export default function HomePage() {
   const saved = useSavedResults();
+  const location = useLocation();
+
+  // 결과 화면의 "AI 상담에서 종합 풀이 받기"로 왔으면 상담 칸으로 바로 스크롤
+  useEffect(() => {
+    if ((location.state as { focus?: string } | null)?.focus !== 'chatbot') return;
+    const id = window.setTimeout(() => {
+      document.querySelector('.chatbot')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    return () => window.clearTimeout(id);
+  }, [location.state]);
+
   const doneCount = MENUS.filter((m) => saved[m.kind]).length;
 
   return (

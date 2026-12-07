@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import NextSteps from '../../../components/NextSteps';
 import DownloadButton from '../../download/DownloadButton';
 import type { Analysis, Reading } from '../types';
 import DevPanel from './DevPanel';
@@ -106,6 +107,8 @@ export default function ResultStep({ analysis, onRetry }: Props) {
           메인으로 가기
         </Link>
       </div>
+
+      <NextSteps current="face" />
 
       <DevPanel data={{ ...analysis.metrics, ...analysis.quality }}>
         <label className="face-dev-toggle">

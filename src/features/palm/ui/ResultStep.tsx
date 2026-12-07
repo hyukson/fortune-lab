@@ -30,6 +30,7 @@ import { createResultSketch } from '../resultSketch';
 import { SCORE_INFO, topScore } from '../scores';
 import Gauge from './Gauge';
 import RadarChart from './RadarChart';
+import NextSteps from '../../../components/NextSteps';
 import DownloadButton from '../../download/DownloadButton';
 import PalmShareCard from './PalmShareCard';
 import TypeAtlas from './TypeAtlas';
@@ -288,6 +289,9 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
           메인으로 가기
         </Link>
       </div>
+
+      {/* 다른 운세 · AI 상담으로 이어지는 길 (공용 components/NextSteps) */}
+      <NextSteps current="palm" />
     </>
   );
 }
