@@ -8,6 +8,12 @@ import type { FaceLines, Pair } from '../types';
 //  - detector: 가벼운 얼굴 검출 (사진 속 얼굴 수를 다시 세서 콜라주·여러 명 사진을 거름)
 type Loaded = { landmarker: FaceLandmarker; hair: ImageSegmenter | null; detector: FaceDetector | null; lines: FaceLines };
 let loading: Promise<Loaded> | null = null;
+let ready = false; // 모델을 다 불러왔는지 (분석 화면의 "모델 불러오는 중" 안내용)
+
+/** 모델을 이미 다 불러왔으면 true */
+export function isLandmarkerReady() {
+  return ready;
+}
 
 export function loadLandmarker(): Promise<Loaded> {
   if (!loading) {
@@ -50,6 +56,7 @@ export function loadLandmarker(): Promise<Loaded> {
         }),
       ]);
 
+      ready = true;
       const pairs = (list: { start: number; end: number }[]): Pair[] => list.map((c) => [c.start, c.end]);
       const lines: FaceLines = {
         mesh: pairs(FaceLandmarker.FACE_LANDMARKS_TESSELATION),
