@@ -10,11 +10,12 @@ import type { FortuneKey, Reading } from '../../face/types';
 import { saveFortuneResult, type FortuneTopic } from '../resultStore';
 
 // 관상의 운 → 상담 주제
-const TOPIC_OF: Partial<Record<FortuneKey, FortuneTopic>> = {
+const TOPIC_OF: Record<FortuneKey, FortuneTopic> = {
   love: 'love',
   wealth: 'money',
   career: 'career',
   vitality: 'health',
+  social: 'social',
 };
 
 /** 관상 점수(52~98) → 1~5 */
@@ -37,7 +38,6 @@ export function saveFaceResult(reading: Reading) {
 
   for (const { key, label, score } of reading.scores) {
     const topic = TOPIC_OF[key];
-    if (!topic) continue; // 대인운(social)은 상담 주제에 없어서 요약에만 반영
     const five = toFive(score);
     scores[topic] = five;
     // 대표 유형이면 그 유형 설명을, 아니면 점수 구간 풀이를 사용

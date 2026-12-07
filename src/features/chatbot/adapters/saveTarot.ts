@@ -31,5 +31,7 @@ export function saveTarotResult(s: TarotSession) {
     topics: {
       [TOPIC_OF[r.topic]]: `${future.text}${future.action ? ` 이렇게 해 보세요: ${future.action}` : ''}`,
     },
+    // 상담에서 괜찮은지 판단할 때 사용 (역방향 없음 4 / 1장 3 / 2장 이상 2)
+    flow: Math.max(2, 4 - r.cards.filter((c) => c.reversed).length),
   });
 }

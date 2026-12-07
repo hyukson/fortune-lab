@@ -71,6 +71,12 @@
   outline: 2px solid var(--color-gold);
   outline-offset: 1px;
 }
+.zodiac-form-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-sub);
+  font-size: 0.8rem;
+}
 .zodiac-error {
   flex-basis: 100%;
   margin: 0;

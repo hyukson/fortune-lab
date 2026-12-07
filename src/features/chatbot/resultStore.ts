@@ -3,15 +3,15 @@
 //
 // 각 기능 담당자는 결과 화면이 나올 때 saveFortuneResult()를 한 번만 부르면 됩니다.
 // 사용법·예시는 같은 폴더의 README.md 참고
-// 결과는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다. (사진도 저장하지 않음)
+// 결과는 이 브라우저(localStorage)에 저장됩니다. AI 모드에서는 상담할 때 결과 글이 AI 서버로 전송됩니다. (사진은 저장·전송하지 않음)
 //
 // [AI 사용 표시] 이 파일의 코드는 Claude(AI)가 작성했습니다. (AI 사용 비율: 약 100%)
 
-/** 테스트 종류 */
-export type FortuneKind = 'palm' | 'face' | 'zodiac' | 'tarot';
+/** 결과 종류 (saju는 저장하지 않고, 상담할 때만 별자리에 넣은 생년월일로 계산 → saju.ts의 withSaju) */
+export type FortuneKind = 'palm' | 'face' | 'saju' | 'zodiac' | 'tarot';
 
-/** 상담 주제 (질문을 이 4가지로 분류해서 답함) */
-export type FortuneTopic = 'love' | 'money' | 'career' | 'health';
+/** 결과를 나누는 분야 (상담할 때 고민과 가까운 분야의 풀이와 점수를 사용) */
+export type FortuneTopic = 'love' | 'money' | 'career' | 'health' | 'social';
 
 export type FortuneResult = {
   kind: FortuneKind;
@@ -19,12 +19,14 @@ export type FortuneResult = {
   summary: string; // 전체 풀이 요약 1~3문장
   topics?: Partial<Record<FortuneTopic, string>>; // 분야별 한 줄 풀이 (있는 것만)
   scores?: Partial<Record<FortuneTopic, number>>; // 분야별 점수 1~5 (있는 것만)
+  flow?: number; // 타로 전용: 카드 방향으로 본 흐름 (모두 정방향 4 / 역방향 1장 3 / 2장 이상 2)
   savedAt?: string; // 저장 시각 — 자동으로 채워짐
 };
 
 export const KIND_LABELS: Record<FortuneKind, string> = {
   palm: '손금',
   face: '관상',
+  saju: '사주',
   zodiac: '별자리 운세',
   tarot: '타로',
 };
@@ -32,6 +34,7 @@ export const KIND_LABELS: Record<FortuneKind, string> = {
 export const KIND_PATHS: Record<FortuneKind, string> = {
   palm: '/palm',
   face: '/face',
+  saju: '/zodiac', // 생년월일을 넣는 곳
   zodiac: '/zodiac',
   tarot: '/tarot',
 };
@@ -41,6 +44,7 @@ export const TOPIC_LABELS: Record<FortuneTopic, string> = {
   money: '금전운',
   career: '학업·진로운',
   health: '건강운',
+  social: '대인운',
 };
 
 const STORAGE_KEY = 'fortune-lab:results';

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { getReply, greeting, suggestions, type ChatMessage } from './replies';
+import { AI_ENABLED, getReply, greeting, suggestions, type ChatMessage } from './replies';
 import {
   KIND_LABELS,
   KIND_PATHS,
@@ -48,10 +48,17 @@ export default function ChatbotSection() {
     };
   }, []);
 
-  // 새 메시지가 오면 채팅창 안에서만 맨 아래로 스크롤 (페이지 전체는 움직이지 않음)
+  // 새 메시지가 오면 채팅창 안에서만 스크롤 (페이지 전체는 움직이지 않음)
+  //  - 봇의 답변: 길어도 운세 풀이부터 읽을 수 있게 답변의 첫 줄이 보이도록
+  //  - 내 질문·입력 중 표시: 맨 아래로
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
+    const last = list?.lastElementChild;
+    if (!list || !last) return;
+    const isReply = !typing && messages.length > 1 && messages[messages.length - 1].role === 'bot';
+    list.scrollTop = isReply
+      ? list.scrollTop + last.getBoundingClientRect().top - list.getBoundingClientRect().top - 14
+      : list.scrollHeight;
   }, [messages, typing]);
 
   async function send(text: string) {
@@ -108,7 +115,7 @@ export default function ChatbotSection() {
             결과 지우기
           </button>
         )}
-        {import.meta.env.DEV && <DemoButton />}
+        {import.meta.env.DEV && <DemoButtons />}
       </div>
 
       <div className="chatbot-list" ref={listRef} aria-live="polite">
@@ -143,56 +150,119 @@ export default function ChatbotSection() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="고민을 물어보세요 (예: 이번 시험 잘 볼 수 있을까?)"
+          placeholder="어떤 고민이든 적어 보세요 (예: 친구랑 싸웠어요)"
           aria-label="상담 메시지 입력"
-          maxLength={200}
+          maxLength={500}
         />
         <button className="btn" type="submit" disabled={!input.trim() || typing}>
           보내기
         </button>
       </form>
-      <p className="chatbot-note">본 테스트 결과를 모아 정해진 규칙으로 답하는 베타 버전이에요 · 엔터테인먼트 목적의 콘텐츠입니다</p>
+      <p className="chatbot-note">
+        {AI_ENABLED
+          ? 'AI(Claude)가 본 테스트 결과를 바탕으로 답해요 · 질문과 테스트 결과가 AI 서버로 전송돼요 · 엔터테인먼트 목적의 콘텐츠입니다'
+          : '아직 AI가 아니라 준비된 문장으로 답하는 베타 버전이에요 · 엔터테인먼트 목적의 콘텐츠입니다'}
+      </p>
     </section>
   );
 }
 
 /**
- * [개발용] 아직 결과 저장을 연결하지 않은 기능(손금·관상·타로)을 미리 시험해 보기 위한 예시 데이터 버튼
+ * [개발용] 결과에 따라 상담이 달라지는지 비교해 보는 예시 버튼 2개 (손금·관상·타로 결과를 바꿈)
  * npm run dev 에서만 보이고, 배포된 사이트(npm run build)에는 나타나지 않음
  */
-function DemoButton() {
-  function fill() {
-    saveFortuneResult({
-      kind: 'palm',
-      title: '[예시] 차분한 탐구형 손금',
-      summary: '[예시] 생명선이 길고 또렷해 체력이 좋고, 두뇌선이 완만해 생각이 깊은 편이에요.',
-      topics: {
-        love: '[예시] 감정선이 길어 한 번 마음을 주면 오래 가는 타입이에요.',
-        career: '[예시] 두뇌선이 완만한 곡선이라 창의적인 일에 강해요.',
-        health: '[예시] 생명선이 끊김 없이 이어져 회복력이 좋아요.',
+const DEMOS: { label: string; results: FortuneResult[] }[] = [
+  {
+    label: '예시: 좋은 결과',
+    results: [
+      {
+        kind: 'palm',
+        title: '[예시] 바람의 손 · 지구력형 · 균형형 · 표현형',
+        summary: '궁금한 게 많고 말과 글로 생각을 정리하는 데 강해요.',
+        topics: {
+          love: '애정 표현이 풍부하고 주변 사람을 잘 챙겨요. 따뜻하고 배려 깊은 마음을 가졌어요.',
+          career: '생각과 행동의 균형이 잘 잡혀 있어요. 한 가지 일을 끝까지 해내는 편이에요.',
+          health: '지구력이 좋아서 오래 꾸준히 해내는 일에 강해요.',
+          social: '궁금한 게 많고 말과 글로 생각을 정리하는 데 강해요. 새로운 사람과도 금방 대화가 통하는 편이에요.',
+          money: '재물운에 도움이 되는 특징(긴 두뇌선, 긴 엄지)이 있어요.',
+        },
+        scores: { love: 4, money: 4, career: 4, health: 4, social: 5 },
       },
-    });
-    saveFortuneResult({
-      kind: 'face',
-      title: '[예시] 균형 잡힌 중정형 관상',
-      summary: '[예시] 이마·코·턱의 비율이 고르게 잡혀 있어 대인운이 좋은 얼굴이에요.',
-      topics: {
-        love: '[예시] 눈매가 부드러워 첫인상에서 호감을 주기 쉬워요.',
-        money: '[예시] 콧방울이 단단해 재물을 지키는 힘이 있어요.',
-        career: '[예시] 턱선이 안정적이라 맡은 일을 끝까지 해내는 편이에요.',
+      {
+        kind: 'face',
+        title: '[예시] 사람이 따르는 인복상',
+        summary: '너른 품으로 사람을 모으고 귀인을 만나는 기운이 가장 두드러져요.',
+        topics: {
+          love: '애정운을 든든하게 갖춘 얼굴이에요.',
+          money: '재물운을 든든하게 갖춘 얼굴이에요.',
+          career: '직업운을 든든하게 갖춘 얼굴이에요.',
+          health: '건강운을 든든하게 갖춘 얼굴이에요.',
+          social: '너른 품으로 사람을 모으고 귀인을 만나는 기운이 가장 두드러져요.',
+        },
+        scores: { love: 4, money: 4, career: 4, health: 4, social: 5 },
       },
-      scores: { love: 4, money: 4, career: 3 },
-    });
-    saveFortuneResult({
-      kind: 'tarot',
-      title: '[예시] 연애 리딩 · 컵 2 / 별 / 완드 에이스',
-      summary: '[예시] 과거의 인연(컵 2), 현재의 희망(별), 조언은 새로운 시작(완드 에이스)이에요.',
-      topics: { love: '[예시] 지금은 희망이 피어나는 시기, 먼저 용기 내어 시작해 보라는 카드가 나왔어요.' },
-    });
-  }
-  return (
-    <button type="button" className="chatbot-clear" onClick={fill} title="개발 중에만 보이는 버튼">
-      [개발용] 예시 결과 넣기
+      {
+        kind: 'tarot',
+        title: '[예시] 연애 리딩 · 과거 여사제, 현재 별, 미래 바보',
+        summary: '직관에서 희망으로 이어진 흐름이 새로운 시작으로 향하고 있어요. 세 장 모두 정방향이라 전체 흐름이 순조로운 편이에요.',
+        topics: {
+          love: '앞으로 마음의 흐름은 두려움 없이 새로운 길로 첫발을 내딛는 쪽으로 움직일 가능성이 커요. 작은 것 하나를 오늘 바로 시작해 보세요.',
+        },
+        flow: 4,
+      },
+    ],
+  },
+  {
+    label: '예시: 조심할 결과',
+    results: [
+      {
+        kind: 'palm',
+        title: '[예시] 흙의 손 · 집중형 · 논리형 · 담백형',
+        summary: '말보다 행동으로 보여 주는 타입이에요.',
+        topics: {
+          love: '감정을 담백하고 차분하게 표현하는 편이에요. 연애에서도 차분하고 이성적인 편이에요.',
+          career: '현실적이고 논리적으로 생각하는 편이에요. 관심사가 바뀌며 방향을 다시 정할 수 있어요.',
+          health: '짧은 시간에 힘을 집중하는 타입이에요.',
+          social: '말보다 행동으로 보여 주는 타입이에요. 주변 사람들이 기대기 좋은 든든한 사람으로 풀이돼요.',
+        },
+        scores: { love: 2, money: 2, career: 2, health: 2, social: 2 },
+      },
+      {
+        kind: 'face',
+        title: '[예시] 뜻을 이루는 관록상',
+        summary: '뜻을 세우면 끝까지 밀고 나가는 기운이 가장 두드러져요.',
+        topics: {
+          love: '애정운은 다른 기운에 비해 조용한 편이라, 꾸준한 노력으로 채워 가면 좋아요.',
+          money: '재물운은 다른 기운에 비해 조용한 편이라, 꾸준한 노력으로 채워 가면 좋아요.',
+          career: '뜻을 세우면 끝까지 밀고 나가는 기운이 가장 두드러져요.',
+          health: '건강운은 다른 기운에 비해 조용한 편이라, 꾸준한 노력으로 채워 가면 좋아요.',
+          social: '대인운은 다른 기운에 비해 조용한 편이라, 꾸준한 노력으로 채워 가면 좋아요.',
+        },
+        scores: { love: 2, money: 2, career: 4, health: 2, social: 2 },
+      },
+      {
+        kind: 'tarot',
+        title: '[예시] 연애 리딩 · 과거 여사제(역방향), 현재 별(역방향), 미래 바보(역방향)',
+        summary: '혼란에서 실망으로 이어진 흐름이 무모함으로 향하고 있어요. 역방향 카드가 많아, 서두르기보다 멈춰서 점검하고 정리하면 좋은 때예요.',
+        topics: {
+          love: '앞으로 마음의 흐름은 들뜬 마음에 발밑을 살피지 못하는 쪽으로 움직일 가능성이 커요. 움직이기 전에 꼭 필요한 것 세 가지만 적어 보고 하나씩 확인해 보세요.',
+        },
+        flow: 2,
+      },
+    ],
+  },
+];
+
+function DemoButtons() {
+  return DEMOS.map((demo) => (
+    <button
+      key={demo.label}
+      type="button"
+      className="chatbot-clear"
+      onClick={() => demo.results.forEach(saveFortuneResult)}
+      title="개발 중에만 보이는 버튼"
+    >
+      [개발용] {demo.label}
     </button>
-  );
+  ));
 }

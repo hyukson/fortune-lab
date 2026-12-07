@@ -70,7 +70,7 @@ export default function ZodiacPage() {
     saveFortuneResult({
       kind: 'zodiac',
       title: `${result.sign.name} · ${formatDate(result.date)} ${result.rank}위`,
-      summary: `${result.headline}. ${result.message}`,
+      summary: result.message,
       topics: {
         love: result.areaMessages.love,
         money: result.areaMessages.money,
@@ -106,6 +106,7 @@ export default function ZodiacPage() {
           <input type="date" value={date} onChange={(e) => setDate(e.target.value || today)} />
         </label>
         <button className="btn" type="submit">운세 보기</button>
+        <p className="zodiac-form-note">생년월일은 양력으로 넣어 주세요. AI 운세 상담에서도 함께 참고해요.</p>
         {error && <p className="zodiac-error">{error}</p>}
       </form>
 
