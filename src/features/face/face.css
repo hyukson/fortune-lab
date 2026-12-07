@@ -447,19 +447,92 @@
     top: 100%;
   }
 }
-.face-dots {
-  display: flex;
-  gap: 8px;
+/* 분석 중: 사진 옆 단계별 체크리스트 */
+.face-scan {
+  max-width: 720px;
 }
-.face-dots span {
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--color-line);
-  transition: background 0.3s;
+.face-scan-side {
+  width: min(100%, 320px);
+  text-align: left;
 }
-.face-dots .is-on {
-  background: var(--color-gold);
+.face-scan-steps {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+  font-size: 0.92rem;
+}
+.face-scan-steps li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--face-line);
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
+  transition: color 0.3s;
+}
+.face-scan-steps li.is-active,
+.face-scan-steps li.is-done {
+  color: var(--color-text);
+}
+.face-scan-steps li.is-active .face-scan-label {
+  font-weight: 700;
+}
+.face-scan-mark {
+  width: 10px;
+  height: 10px;
+  border: 1px solid currentColor;
+  justify-self: center;
+}
+.face-scan-steps li.is-active .face-scan-mark {
   border-color: var(--color-gold);
+  background: var(--color-gold);
+  animation: face-scan-blink 0.7s ease-in-out infinite alternate;
+}
+.face-scan-steps li.is-done .face-scan-mark {
+  width: 12px;
+  height: 7px;
+  border: none;
+  border-left: 2px solid var(--color-gold);
+  border-bottom: 2px solid var(--color-gold);
+  transform: rotate(-45deg) translate(1px, -2px);
+}
+.face-scan-value {
+  color: var(--color-gold);
+  font-family: var(--font);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: face-scan-in 0.3s ease-out;
+}
+.face-scan-value:empty {
+  animation: none;
+}
+@keyframes face-scan-blink {
+  from {
+    opacity: 0.3;
+  }
+}
+@keyframes face-scan-in {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+@media (min-width: 761px) {
+  /* 넓은 화면: 사진 왼쪽, 체크리스트 오른쪽 */
+  .face-scan {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 40px;
+  }
+  .face-scan .face-frame {
+    flex: none;
+  }
+  .face-scan-side .face-hint {
+    margin-top: 0;
+  }
 }
 
 /* ── 다시 찍기 화면 ───────────────────────────── */

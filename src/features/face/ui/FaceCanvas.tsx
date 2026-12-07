@@ -2,10 +2,12 @@ import { useMemo, useRef } from 'react';
 import type p5 from 'p5';
 import P5Canvas from '../../../components/P5Canvas';
 import { LM, portraitCrop } from '../core/geometry';
-import type { FaceLines, Pair, Point } from '../types';
+import type { FaceLines, MetricKey, Pair, Point } from '../types';
+import { PART_ORDER, SCAN_CONTOUR, SCAN_FIND, SCAN_SAMJEONG, SCAN_SECONDS, SCAN_SUMMARY, partWindow } from './scanTimeline';
 
 // 얼굴 사진 위에 특징점·윤곽선·측정선을 그리는 p5 스케치
-//  - animate=true : 점 → 그물망 → 윤곽 → 측정선 순서로 나타나는 스캔 연출 (끝나면 onDone)
+//  - animate=true : 점 → 그물망 → 윤곽 → 삼정 → 부위 6곳을 하나씩 짚어 재기 → 측정선 전체 (끝나면 onDone)
+//                   시간표는 scanTimeline.ts (옆 체크리스트와 같은 시간)
 //  - animate=false: 완성된 모습을 한 번만 그림 (결과 화면)
 type Props = {
   image: HTMLCanvasElement;
@@ -15,11 +17,15 @@ type Props = {
   animate?: boolean;
   onDone?: () => void;
   showIndices?: boolean; // 개발용: 관상에 쓰는 점 번호 표시
+  /** 연출 중 부위마다 띄울 측정값 (예: { eyeTilt: '눈매 8.7°' }) */
+  partLabels?: Partial<Record<MetricKey, string>>;
+  /** 연출 중 삼정 비율 표시 (0~1) */
+  samjeong?: { upper: number; middle: number; lower: number };
 };
 
 const W = 480;
 const H = 600;
-export const SCAN_SECONDS = 5; // 연출 전체 길이
+export { SCAN_SECONDS };
 
 // p5 캔버스 안에서는 CSS 변수를 못 써서 같은 색을 직접 적음 (theme.css와 동일)
 const GOLD: [number, number, number] = [196, 55, 42]; // --color-gold (인주 빨강)
@@ -39,7 +45,43 @@ const MEASURES: Pair[] = [
 ];
 const USED = new Set<number>(Object.values(LM));
 
+// 부위별로 짚을 때 긋는 선 (measure.ts에서 재는 구간)
+const PART_LINES: Record<MetricKey, Pair[]> = {
+  faceAspect: [
+    [LM.faceRight, LM.faceLeft],
+    [LM.foreheadTop, LM.chin],
+  ],
+  eyeTilt: [
+    [LM.rightEyeInner, LM.rightEyeOuter],
+    [LM.leftEyeInner, LM.leftEyeOuter],
+  ],
+  eyeSpacing: [
+    [LM.rightEyeInner, LM.leftEyeInner],
+    [LM.rightEyeOuter, LM.rightEyeInner],
+  ],
+  noseWidth: [[LM.noseRight, LM.noseLeft]],
+  mouthWidth: [[LM.mouthRight, LM.mouthLeft]],
+  jawWidth: [[LM.jawRight, LM.jawLeft]],
+};
+
 const ease = (t: number) => 1 - (1 - t) ** 3;
+const PART_START_SAFE = partWindow(0).start;
+
+/** 사진 위 작은 이름표: 한지색 바탕 + 먹색 글씨 */
+function label(p: p5, text: string, x: number, y: number, alpha: number, align: 'left' | 'center') {
+  if (alpha <= 0) return;
+  p.textFont('Pretendard, sans-serif');
+  p.textSize(21); // 캔버스(480px)가 화면에선 320px로 줄어드니 크게
+  p.textStyle(p.BOLD);
+  const w = p.textWidth(text) + 22;
+  const left = align === 'center' ? Math.min(Math.max(x - w / 2, 6), W - w - 6) : Math.min(x, W - w - 6);
+  p.noStroke();
+  p.fill(SUB[0], SUB[1], SUB[2], 240 * alpha);
+  p.rect(left, y - 18, w, 36, 2);
+  p.fill(BG[0], BG[1], BG[2], 255 * alpha);
+  p.textAlign(p.LEFT, p.CENTER);
+  p.text(text, left + 11, y + 1);
+}
 const progress = (t: number, start: number, end: number) => Math.min(1, Math.max(0, (t - start) / (end - start)));
 
 export default function FaceCanvas({
@@ -50,6 +92,8 @@ export default function FaceCanvas({
   animate = false,
   onDone,
   showIndices = false,
+  partLabels,
+  samjeong,
 }: Props) {
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -84,7 +128,7 @@ export default function FaceCanvas({
         p.rect(0, 0, W, H);
 
         // 2) 위에서 아래로 훑는 스캔 범위
-        const sweep = progress(t, 0.2, 2.2) * 1.15;
+        const sweep = progress(t, SCAN_FIND.start + 0.2, SCAN_FIND.end) * 1.15;
 
         // 3) 그물망: 스캔 중엔 또렷하게, 끝나면 은은하게
         const meshAlpha = 90 - 62 * progress(t, 2.4, 3.4);
@@ -120,7 +164,7 @@ export default function FaceCanvas({
         }
 
         // 6) 윤곽선 (얼굴형 · 눈 · 눈썹 · 입)
-        const contour = progress(t, 2.0, 3.2);
+        const contour = progress(t, SCAN_CONTOUR.start, SCAN_CONTOUR.end);
         p.stroke(GOLD[0], GOLD[1], GOLD[2], 200);
         p.strokeWeight(1.4);
         const shown = Math.floor(lines.contours.length * contour);
@@ -130,7 +174,7 @@ export default function FaceCanvas({
         }
 
         // 7) 삼정 경계선 (머리카락 경계 · 미간 · 코 밑)
-        const guide = ease(progress(t, 3.0, 3.6));
+        const guide = ease(progress(t, SCAN_SAMJEONG.start - 0.2, SCAN_SAMJEONG.start + 0.4));
         if (guide > 0) {
           const left = pts[LM.faceRight].x;
           const right = pts[LM.faceLeft].x;
@@ -151,9 +195,82 @@ export default function FaceCanvas({
           }
         }
 
-        // 8) 측정선: 하나씩 차례로 그어짐
+        // 7-1) 삼정 비율: 오른쪽에 괄호와 함께 상정 → 중정 → 하정 차례로 (연출 중에만)
+        if (animate && samjeong && t >= SCAN_SAMJEONG.start && t < PART_START_SAFE) {
+          const fade = 1 - progress(t, PART_START_SAFE - 0.3, PART_START_SAFE);
+          const x = Math.min(W - 110, pts[LM.faceLeft].x + 16);
+          const levels = [hair ? hair.y : pts[LM.foreheadTop].y, pts[LM.browCenter].y, pts[LM.noseBase].y, pts[LM.chin].y];
+          const parts: [string, number][] = [
+            ['상정', samjeong.upper],
+            ['중정', samjeong.middle],
+            ['하정', samjeong.lower],
+          ];
+          parts.forEach(([name, ratio], k) => {
+            const g = ease(progress(t, SCAN_SAMJEONG.start + 0.1 + k * 0.35, SCAN_SAMJEONG.start + 0.45 + k * 0.35));
+            if (g <= 0) return;
+            const y1 = levels[k] + 3;
+            const y2 = y1 + (levels[k + 1] - 3 - y1) * g;
+            p.stroke(GOLD[0], GOLD[1], GOLD[2], 255 * fade);
+            p.strokeWeight(3);
+            p.line(x, y1, x, y2);
+            label(p, `${name} ${Math.round(ratio * 100)}%`, x + 8, (levels[k] + levels[k + 1]) / 2, g * fade, 'left');
+          });
+        }
+
+        // 7-2) 부위 6곳을 하나씩: 그 부위만 밝게 비추고 측정선 + 잰 값 표시 (연출 중에만)
+        if (animate) {
+          PART_ORDER.forEach((key, i) => {
+            const win = partWindow(i);
+            if (t < win.start || t >= win.end) return;
+            const k = progress(t, win.start, win.end);
+            const show = ease(progress(k, 0, 0.25)) * (1 - progress(k, 0.85, 1));
+            const idx = PART_LINES[key].flat();
+            const cx = idx.reduce((s, j) => s + pts[j].x, 0) / idx.length;
+            const cy = idx.reduce((s, j) => s + pts[j].y, 0) / idx.length;
+            const span = Math.max(...idx.map((j) => Math.hypot(pts[j].x - cx, pts[j].y - cy)));
+            const r = key === 'faceAspect' ? span + 20 : span + 34;
+            // 나머지를 어둡게 (가운데 원만 뚫린 막)
+            const ctx = p.drawingContext as CanvasRenderingContext2D;
+            ctx.save();
+            ctx.fillStyle = `rgba(${BG[0]}, ${BG[1]}, ${BG[2]}, ${0.72 * show})`;
+            ctx.beginPath();
+            ctx.rect(0, 0, W, H);
+            ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+            ctx.fill('evenodd');
+            // 돋보기 테두리: 붉은 점선이 천천히 돎
+            ctx.setLineDash([4, 6]);
+            ctx.lineDashOffset = -t * 30;
+            ctx.strokeStyle = `rgba(${GOLD[0]}, ${GOLD[1]}, ${GOLD[2]}, ${0.9 * show})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+            // 측정선이 양 끝에서 그어짐
+            const g = ease(progress(k, 0.1, 0.5));
+            PART_LINES[key].forEach(([a, b]) => {
+              const ax = pts[a].x;
+              const ay = pts[a].y;
+              p.stroke(GOLD[0], GOLD[1], GOLD[2], 255 * show);
+              p.strokeWeight(2.2);
+              p.line(ax, ay, ax + (pts[b].x - ax) * g, ay + (pts[b].y - ay) * g);
+              p.noStroke();
+              p.fill(SUB[0], SUB[1], SUB[2], 255 * show);
+              p.circle(ax, ay, 6);
+              if (g > 0.95) p.circle(pts[b].x, pts[b].y, 6);
+            });
+            // 잰 값
+            const text = partLabels?.[key];
+            if (text) {
+              const below = cy + r + 18 < H - 10;
+              label(p, text, cx, below ? cy + r + 26 : cy - r - 26, ease(progress(k, 0.3, 0.5)) * show, 'center');
+            }
+          });
+        }
+
+        // 8) 측정선 전체: 부위를 다 잰 뒤 한꺼번에 차례로 그어짐 (결과 화면은 이 모습)
         MEASURES.forEach(([a, b], i) => {
-          const g = ease(progress(t, 3.1 + i * 0.16, 3.6 + i * 0.16));
+          const g = ease(progress(t, SCAN_SUMMARY + i * 0.06, SCAN_SUMMARY + 0.35 + i * 0.06));
           if (g <= 0) return;
           const ax = pts[a].x;
           const ay = pts[a].y;
@@ -184,7 +301,7 @@ export default function FaceCanvas({
         }
       };
     };
-  }, [image, points, hairline, lines, animate, showIndices]);
+  }, [image, points, hairline, lines, animate, showIndices, partLabels, samjeong]);
 
   return (
     <div className="face-canvas">
