@@ -22,9 +22,9 @@ const H = 600;
 export const SCAN_SECONDS = 5; // 연출 전체 길이
 
 // p5 캔버스 안에서는 CSS 변수를 못 써서 같은 색을 직접 적음 (theme.css와 동일)
-const GOLD: [number, number, number] = [235, 196, 123]; // --color-gold
-const SUB: [number, number, number] = [201, 181, 211]; // --color-sub
-const BG: [number, number, number] = [16, 12, 24]; // --color-bg
+const GOLD: [number, number, number] = [196, 55, 42]; // --color-gold (인주 빨강)
+const SUB: [number, number, number] = [236, 229, 214]; // --color-bg (사진 위에선 밝은 한지색이 잘 보임)
+const BG: [number, number, number] = [27, 24, 21]; // --color-text (먹색, 사진 어둡게 덮을 때)
 
 // 측정에 쓰는 선 (measure.ts에서 길이를 재는 구간과 같음)
 const MEASURES: Pair[] = [

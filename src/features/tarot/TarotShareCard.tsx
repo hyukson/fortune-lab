@@ -118,7 +118,7 @@ export default function TarotShareCard({ reading }: { reading: TarotReading }) {
 
       {action && (
         <div className="dl-box tarot-share-action">
-          <h4>💡 {ACTION_TITLE[reading.topic]}</h4>
+          <h4>{ACTION_TITLE[reading.topic]}</h4>
           <p>{action}</p>
         </div>
       )}

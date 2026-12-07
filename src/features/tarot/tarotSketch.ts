@@ -11,10 +11,20 @@
 //   → 새로고침하면 애니메이션 없이 "결과 상태" 그대로 다시 그려집니다.
 
 import type p5 from 'p5';
-import { createNebula, drawCelestialWheel, drawSparkle } from './celestial';
 import { DECK, DECK_SIZE, createShuffledDeck } from './deck';
 import { drawCardBack, drawCardFront, fitText } from './drawCard';
-import { CANVAS_FONT, PALETTE } from './palette';
+import { CANVAS_FONT, type RGB } from './palette';
+
+/**
+ * 카드를 고르는 무대(배경·글씨·선) 색: 사이트 디자인 "한지와 인주"와 같은 값 (theme.css)
+ * 카드 그림(PALETTE: 보라·금색)은 실물 카드처럼 그대로 두고, 카드가 놓이는 바탕만 한지로 바꿈
+ */
+const STAGE: Record<'bg' | 'ink' | 'sub' | 'accent', RGB> = {
+  bg: [236, 229, 214], // --color-bg (한지)
+  ink: [27, 24, 21], // --color-text (먹)
+  sub: [94, 86, 75], // --color-sub
+  accent: [196, 55, 42], // --color-gold (인주 빨강)
+};
 import { drawStar } from './symbols';
 import { POSITION_LABELS, type TarotSession } from './storage';
 
@@ -140,8 +150,6 @@ export function createTarotSketch(opts: SketchOptions) {
     const flights: (Flight | null)[] = [null, null, null];
     const flipStarts = [-Infinity, -Infinity, -Infinity];
     let stars: Star[] = []; // 작은 별 (배경)
-    let sparkles: Star[] = []; // 큰 반짝이는 별 ✦ (배경)
-    let nebula: p5.Image; // 성운 배경 이미지 (처음 한 번만 만듦)
     let press: Press | null = null;
     let lastWheel = 0;
 
@@ -154,7 +162,7 @@ export function createTarotSketch(opts: SketchOptions) {
     // ── p5 기본 함수 ────────────────────────────────
 
     /**
-     * 처음 한 번 실행: 화면 전체 크기 캔버스 생성, 성운·별 배경 준비, 섞기 시작 시각 기록
+     * 처음 한 번 실행: 화면 전체 크기 캔버스 생성, 배경 점 준비, 섞기 시작 시각 기록
      * [AI 도움: Claude]
      */
     p.setup = () => {
@@ -170,14 +178,6 @@ export function createTarotSketch(opts: SketchOptions) {
         phase: p.random(p.TWO_PI),
         speed: p.random(0.001, 0.003),
       }));
-      sparkles = Array.from({ length: 14 }, () => ({
-        x: p.random(),
-        y: p.random(),
-        r: p.random(4, 9),
-        phase: p.random(p.TWO_PI),
-        speed: p.random(0.0008, 0.002),
-      }));
-      nebula = createNebula(p);
       if (s.phase === 'shuffle') shuffleStart = p.millis();
     };
 
@@ -396,21 +396,17 @@ export function createTarotSketch(opts: SketchOptions) {
     // ── 그리기 ───────────────────────────────────────
 
     /**
-     * 밤하늘 배경: 성운 이미지(화면 크기로 늘려 그림) + 깜빡이는 작은 별 + 큰 반짝이는 별 ✦
+     * 배경: 한지색 바탕 + 아주 옅은 먹 점 (사이트 디자인 "한지와 인주")
      * [AI 도움: Claude]
      */
     function drawStars(now: number) {
-      p.background(...PALETTE.bg);
-      p.image(nebula, 0, 0, p.width, p.height);
+      // 한지 바탕 + 먹으로 찍은 듯한 아주 옅은 점 (예전 밤하늘 대신)
+      p.background(...STAGE.bg);
       p.noStroke();
       for (const st of stars) {
-        const a = opts.reducedMotion ? 160 : 110 + 110 * Math.sin(now * st.speed + st.phase);
-        p.fill(...PALETTE.text, a);
+        const a = opts.reducedMotion ? 40 : 28 + 22 * Math.sin(now * st.speed + st.phase);
+        p.fill(...STAGE.ink, a);
         p.circle(st.x * p.width, st.y * p.height, st.r);
-      }
-      for (const sp of sparkles) {
-        const a = opts.reducedMotion ? 200 : 140 + 115 * Math.sin(now * sp.speed + sp.phase);
-        drawSparkle(p, sp.x * p.width, sp.y * p.height, sp.r, a);
       }
     }
 
@@ -424,7 +420,7 @@ export function createTarotSketch(opts: SketchOptions) {
       const cx = p.width / 2;
       const cy = p.height / 2 - 20;
       const R = Math.min(p.width, p.height) * 0.26;
-      drawCelestialWheel(p, cx, cy, R, opts.reducedMotion ? 0 : now);
+      drawInkWheel(cx, cy, R, opts.reducedMotion ? 0 : now, 1);
 
       const n = 26;
       const size = Math.max(L.cardW * 0.9, 52);
@@ -439,32 +435,59 @@ export function createTarotSketch(opts: SketchOptions) {
       }
       p.noStroke();
       p.textAlign(p.CENTER, p.CENTER);
-      p.fill(...PALETTE.gold);
+      p.fill(...STAGE.ink);
       p.textSize(20);
       p.text('카드를 섞고 있어요…', cx, p.height - 90);
-      p.fill(...PALETTE.sub);
+      p.fill(...STAGE.sub);
       p.textSize(14);
       p.text('화면을 누르면 바로 섞기를 마쳐요', cx, p.height - 62);
+    }
+
+    /**
+     * 먹선으로 그린 원판: 두 겹 원 + 바깥 눈금 24개 + 가운데 붉은 점 (천천히 돎)
+     * 한지 바탕에서 예전 천체 원판(어두운 색)이 탁해 보여서 선만으로 다시 그림
+     */
+    function drawInkWheel(cx: number, cy: number, R: number, t: number, alpha: number) {
+      p.push();
+      p.translate(cx, cy);
+      p.noFill();
+      p.stroke(...STAGE.ink, 150 * alpha);
+      p.strokeWeight(1);
+      p.circle(0, 0, R * 2);
+      p.stroke(...STAGE.ink, 90 * alpha);
+      p.circle(0, 0, R * 1.84);
+      p.circle(0, 0, R * 0.9);
+      p.rotate(t * 0.00012);
+      p.stroke(...STAGE.ink, 140 * alpha);
+      for (let i = 0; i < 24; i++) {
+        const a = (i * p.TWO_PI) / 24;
+        const r0 = i % 6 === 0 ? R * 0.86 : R * 0.93;
+        p.line(Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * R, Math.sin(a) * R);
+      }
+      p.noStroke();
+      p.fill(...STAGE.accent, 230 * alpha);
+      p.circle(0, 0, R * 0.08);
+      p.pop();
     }
 
     /** 점선 빈 칸 (이미 고른 카드 자리, 아직 비어 있는 과거·현재·미래 자리) */
     function drawEmptyOutline(x: number, y: number, w: number, h: number, alpha: number) {
       const ctx = p.drawingContext as CanvasRenderingContext2D;
       p.noFill();
-      p.stroke(...PALETTE.sub, alpha);
+      p.stroke(...STAGE.sub, alpha);
       p.strokeWeight(1.5);
       ctx.setLineDash([6, 6]);
       p.rect(x, y, w, h, w * 0.07);
       ctx.setLineDash([]);
     }
 
-    /** 카드 주변 은은한 금빛 (마우스를 올렸을 때) */
+    /** 마우스를 올린 카드 표시: 붉은 테두리 (인주 빨강) */
     function drawGlow(w: number, h: number) {
+      p.noFill();
+      p.stroke(...STAGE.accent);
+      p.strokeWeight(2.5);
+      p.rect(0, 0, w + 10, h + 10, w * 0.1);
       p.noStroke();
-      p.fill(...PALETTE.gold, 45);
-      p.rect(0, 0, w + 14, h + 14, w * 0.12);
-      p.fill(...PALETTE.gold, 70);
-      p.rect(0, 0, w + 6, h + 6, w * 0.1);
     }
 
     /**
@@ -501,7 +524,7 @@ export function createTarotSketch(opts: SketchOptions) {
         if (dim) {
           // 3장을 다 골랐으면 깔린 카드는 어둡게 (뒤집기에 집중)
           p.noStroke();
-          p.fill(...PALETTE.bg, 150);
+          p.fill(...STAGE.bg, 170);
           p.rect(0, 0, L.cardW + 2, L.cardH + 2, L.cardW * 0.07);
         }
         p.pop();
@@ -516,20 +539,21 @@ export function createTarotSketch(opts: SketchOptions) {
         const a = arrowPos(dir);
         const enabled = dir === -1 ? page > 0 : page < L.pages - 1;
         p.noFill();
-        p.stroke(...PALETTE.gold, enabled ? 230 : 60);
+        p.stroke(...STAGE.ink, enabled ? 230 : 60);
         p.strokeWeight(1.5);
         p.circle(a.x, a.y, a.r * 2);
         p.strokeWeight(2);
         const k = a.r * 0.35;
-        p.line(a.x + k * 0.5 * dir, a.y - k, a.x - k * 0.5 * dir, a.y);
-        p.line(a.x - k * 0.5 * dir, a.y, a.x + k * 0.5 * dir, a.y + k);
+        // 꺾쇠 끝이 누르는 방향을 가리키게 (왼쪽 버튼 ‹ , 오른쪽 버튼 ›)
+        p.line(a.x - k * 0.5 * dir, a.y - k, a.x + k * 0.5 * dir, a.y);
+        p.line(a.x + k * 0.5 * dir, a.y, a.x - k * 0.5 * dir, a.y + k);
       }
       const dotY = L.gridY + L.usedH + 14;
       p.noStroke();
       for (let k = 0; k < L.pages; k++) {
         const x = p.width / 2 + (k - (L.pages - 1) / 2) * 16;
-        if (k === page) p.fill(...PALETTE.gold);
-        else p.fill(...PALETTE.sub, 90);
+        if (k === page) p.fill(...STAGE.ink);
+        else p.fill(...STAGE.sub, 90);
         p.circle(x, dotY, k === page ? 8 : 6);
       }
     }
@@ -548,7 +572,7 @@ export function createTarotSketch(opts: SketchOptions) {
         const y = L.slotCY;
 
         p.noStroke();
-        p.fill(...PALETTE.sub);
+        p.fill(...STAGE.accent);
         p.textSize(15);
         p.text(POSITION_LABELS[k], x, y - L.slotH / 2 - 16);
 
@@ -574,13 +598,13 @@ export function createTarotSketch(opts: SketchOptions) {
         const textY = y + L.slotH / 2 + 16;
         p.noStroke();
         if (s.flipped[k] && t >= 1) {
-          p.fill(...PALETTE.text);
+          p.fill(...STAGE.ink);
           fitText(p, DECK[id].nameKo, x, textY, L.slotW + 24, 15);
-          p.fill(...(s.reversed[id] ? PALETTE.sub : PALETTE.gold));
+          p.fill(...(s.reversed[id] ? STAGE.accent : STAGE.sub));
           p.textSize(13);
           p.text(s.reversed[id] ? '역방향' : '정방향', x, textY + 20);
         } else if (s.phase === 'reveal' && !s.flipped[k]) {
-          p.fill(...PALETTE.sub, 200);
+          p.fill(...STAGE.sub);
           p.textSize(13);
           p.text('눌러서 뒤집기', x, textY);
         }
@@ -599,19 +623,20 @@ export function createTarotSketch(opts: SketchOptions) {
       ctx.beginPath();
       ctx.rect(0, L.gridBottom, p.width, p.height - L.gridBottom);
       ctx.clip();
-      ctx.globalAlpha = 0.22; // 전체를 옅게
       const R = Math.min(p.width * 0.42, (p.height - L.gridBottom) * 0.62);
-      drawCelestialWheel(p, p.width / 2, L.slotCY, R, opts.reducedMotion ? 0 : p.millis());
+      drawInkWheel(p.width / 2, L.slotCY, R, opts.reducedMotion ? 0 : p.millis(), 0.35);
       p.pop(); // 잘라내기(clip)·색 설정 원상복구
 
       const placed = s.picked.filter((_, k) => !isFlying(k)).length;
-      p.stroke(...PALETTE.gold, 150);
+      p.stroke(...STAGE.ink, 120);
       p.strokeWeight(1.2);
       for (let k = 0; k < placed - 1; k++) {
         p.line(L.slotXs[k], L.slotCY, L.slotXs[k + 1], L.slotCY);
       }
       for (let k = 0; k < placed - 1; k++) {
-        drawSparkle(p, (L.slotXs[k] + L.slotXs[k + 1]) / 2, L.slotCY, 5, 230);
+        p.noStroke();
+        p.fill(...STAGE.accent);
+        drawStar(p, (L.slotXs[k] + L.slotXs[k + 1]) / 2, L.slotCY, 5, 2, 4);
       }
     }
 
@@ -649,13 +674,13 @@ export function createTarotSketch(opts: SketchOptions) {
         msg = '세 장을 모두 확인했어요 · 오른쪽 위 [해석 보기]를 눌러 보세요';
       }
       p.noStroke();
-      p.fill(...PALETTE.gold);
+      p.fill(...STAGE.ink);
       p.textAlign(p.CENTER, p.CENTER);
       fitText(p, msg, p.width / 2, p.height - 20, p.width - 32, 15);
       if (s.phase === 'pick') {
         // 남은 장수를 작은 별로도 표시
         for (let k = 0; k < 3; k++) {
-          p.fill(...PALETTE.gold, k < s.picked.length ? 255 : 60);
+          p.fill(...STAGE.accent, k < s.picked.length ? 255 : 60);
           drawStar(p, p.width / 2 + (k - 1) * 18, p.height - 44, 6, 2.5, 4);
         }
       }

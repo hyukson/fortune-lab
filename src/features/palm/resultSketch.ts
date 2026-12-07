@@ -13,9 +13,10 @@ export type SketchData = {
   palmB: Pt;      // 손바닥 너비 기준점 (새끼 뿌리)
 };
 
-// 팀 공식 색 (theme.css와 같은 값)
-const BG: [number, number, number] = [16, 12, 24];   // --color-bg
-const TEXT: [number, number, number] = [247, 238, 223]; // --color-text
+// 팀 공식 색 (theme.css와 같은 값, 한지와 인주 콘셉트)
+// 선이 먹·빨강처럼 어두운 색이라, 사진은 한지색으로 살짝 밝히고 선 테두리·이름표 바탕도 한지색
+const BG: [number, number, number] = [236, 229, 214]; // --color-bg (한지)
+const TEXT: [number, number, number] = [27, 24, 21];   // --color-text (먹)
 const FONT = "Pretendard, 'Noto Sans KR', system-ui, sans-serif";
 const DRAW_FRAMES = 90; // 선이 다 그려지는 데 걸리는 프레임 수 (약 1.5초)
 
@@ -35,9 +36,9 @@ export function createResultSketch(data: SketchData) {
       p.background(...BG);
       ctx.drawImage(data.image, 0, 0, data.width, height);
 
-      // 선이 잘 보이도록 사진을 살짝 어둡게
+      // 선이 잘 보이도록 사진을 한지색으로 살짝 밝게
       p.noStroke();
-      p.fill(BG[0], BG[1], BG[2], 90);
+      p.fill(BG[0], BG[1], BG[2], 70);
       p.rect(0, 0, p.width, p.height);
 
       // 손바닥 너비 (길이 비교 기준) — 가는 점선 + 양 끝 점
@@ -77,7 +78,7 @@ export function createResultSketch(data: SketchData) {
         if (budget <= 1) break;
         const count = Math.min(path.length, budget);
         budget -= count;
-        // 어두운 테두리 → 색 선 순서로 그려서 밝은 피부 위에서도 잘 보이게
+        // 한지색 테두리 → 색 선 순서로 그려서 어두운 배경·피부 위에서도 잘 보이게
         for (const [weight, color] of [
           [7, [BG[0], BG[1], BG[2], 200]],
           [3.5, [rgb[0], rgb[1], rgb[2], 255]],
@@ -119,7 +120,7 @@ export function createResultSketch(data: SketchData) {
       placed.push({ x: cx, y: cy, w, h });
       p.noStroke();
       p.fill(BG[0], BG[1], BG[2], 220);
-      p.rect(cx - w / 2, cy - 11, w, 22, 11);
+      p.rect(cx - w / 2, cy - 11, w, 22, 2);
       p.fill(rgb[0], rgb[1], rgb[2]);
       p.textAlign(p.CENTER, p.CENTER);
       p.text(label, cx, cy);

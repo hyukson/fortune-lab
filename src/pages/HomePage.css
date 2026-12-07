@@ -1,201 +1,209 @@
+/* 메인 페이지 — 디자인 콘셉트 "한지와 인주" */
+
 .home {
-  min-height: 100vh;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 40px 64px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  padding: 48px 16px;
+  align-items: stretch;
 }
 
-.home-logo {
-  margin: 0;
-  line-height: 0;
-  animation: home-rise 0.9s ease-out both;
-}
-.home-logo img {
-  width: min(280px, 70vw);
-  height: auto;
-  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--color-gold) 22%, transparent));
-}
-
-.home-grid {
-  width: 100%;
-  max-width: 760px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-
-/* 카드: 반투명 배경(뒤 별이 살짝 비침) + hover 시 금빛 테두리와 빛 */
-.home-card {
-  position: relative;
+/* 위쪽 한 줄: 사이트 이름 · 날짜 */
+.home-top {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 24px 22px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-sub);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+}
+
+/* 큰 제목 + 도장 + 세로 글씨 */
+.home-hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 40px;
+  padding: 72px 0 56px;
+}
+.home-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(64px, 11vw, 148px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  animation: home-rise 0.8s ease-out both;
+}
+.home-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin-left: 18px;
+  vertical-align: top;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--color-card) 82%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-gold) 14%, transparent);
-  backdrop-filter: blur(3px);
-  overflow: hidden;
-  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
-  animation: home-rise 0.7s ease-out both;
-}
-/* 위쪽 가장자리의 은은한 금빛 줄 */
-.home-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 18% auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-gold) 55%, transparent), transparent);
-  opacity: 0.5;
-  transition: opacity 0.25s;
-}
-.home-card:hover,
-.home-card:focus-visible {
-  border-color: color-mix(in srgb, var(--color-gold) 70%, transparent);
-  transform: translateY(-3px);
+  background: var(--color-gold);
+  color: var(--color-bg);
   box-shadow:
-    0 10px 30px color-mix(in srgb, var(--color-bg) 70%, transparent),
-    0 0 24px color-mix(in srgb, var(--color-gold) 16%, transparent);
+    inset 0 0 0 3px var(--color-gold),
+    inset 0 0 0 4px color-mix(in srgb, var(--color-bg) 60%, transparent);
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-align: center;
+  transform: rotate(-6deg) translateY(-22px);
+  animation: home-stamp 0.5s 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.home-lead {
+  max-width: 420px;
+  margin: 28px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
+}
+.home-vertical {
+  margin: 0;
+  padding-left: 22px;
+  border-left: 1px solid var(--color-line);
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: 0.5em;
+  color: var(--color-sub);
+}
+
+/* 기능 목록: 한 줄씩, 마우스를 올리면 먹색으로 반전 */
+.home-menu {
+  border-top: 2px solid var(--color-line);
+  margin-bottom: 64px;
+}
+.home-row {
+  display: grid;
+  grid-template-columns: 70px 260px 1fr 40px;
+  align-items: baseline;
+  padding: 26px 12px;
+  border-bottom: 1px solid var(--color-line);
+  transition: background 0.2s, color 0.2s, padding 0.2s;
+  animation: home-rise 0.6s ease-out both;
+}
+.home-row:focus-visible {
+  background: var(--color-text);
+  color: var(--color-bg);
+  padding-left: 26px;
   outline: none;
 }
-.home-card:hover::before {
-  opacity: 1;
-}
-
-.home-icon {
-  flex: none;
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--color-gold);
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-gold) 14%, transparent), transparent 70%);
-  border: 1px solid color-mix(in srgb, var(--color-gold) 25%, transparent);
-  transition: transform 0.4s, background 0.25s;
-}
-.home-card:hover .home-icon {
-  transform: rotate(-6deg) scale(1.06);
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-gold) 26%, transparent), transparent 70%);
-}
-.home-icon svg {
-  width: 38px;
-  height: 38px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.home-icon .home-icon-thin {
-  stroke-width: 1.2;
-  stroke: var(--color-sub);
-}
-.home-icon .home-icon-dash {
-  stroke-width: 0.8;
-  stroke: var(--color-sub);
-  stroke-dasharray: 2 3;
-  opacity: 0.6;
-}
-.home-icon .home-icon-dot {
-  fill: currentColor;
-  stroke: none;
-}
-.home-icon .home-icon-fill {
-  fill: var(--color-card);
-}
-
-.home-text {
-  flex: 1;
-  min-width: 0;
-}
-.home-card h2 {
-  margin: 0 0 4px;
-  color: var(--color-gold);
+.home-no {
   font-family: var(--font-display);
-  font-size: 1.35rem;
-  letter-spacing: 0.02em;
+  font-size: 1.25rem;
+  color: var(--color-gold);
 }
-.home-card p {
-  margin: 0;
-  color: var(--color-sub);
-  font-size: 0.92rem;
+.home-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.home-desc {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+.home-go {
+  font-size: 1.4rem;
+  text-align: right;
+  transition: transform 0.2s;
+}
+@media (hover: hover) {
+  .home-row:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+    padding-left: 26px;
+  }
+  .home-row:hover .home-go {
+    transform: translateX(-6px);
+  }
 }
 
-.home-arrow {
-  color: var(--color-gold);
-  font-size: 1.2rem;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 0.25s, transform 0.25s;
-}
-.home-card:hover .home-arrow {
-  opacity: 1;
-  transform: none;
+/* AI 운세 상담은 목록 아래에 가운데 정렬 */
+.home .chatbot {
+  align-self: center;
 }
 
 .home-note {
-  margin: 0;
+  margin: 40px 0 0;
+  text-align: center;
   color: var(--color-sub);
   font-size: 0.8rem;
-  opacity: 0.7;
-  text-align: center;
-  word-break: keep-all;
-  animation: home-rise 0.7s 0.6s ease-out both;
 }
 
 @keyframes home-rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
+  }
+}
+@keyframes home-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) translateY(-22px) scale(1.6);
   }
 }
 
-/* 모바일: 2×2로 작게 → 카드 4개가 첫 화면에 다 보이게 */
-@media (max-width: 560px) {
+@media (max-width: 860px) {
   .home {
-    gap: 24px;
-    padding: 32px 16px;
+    padding: 0 20px 48px;
   }
-  .home-logo img {
-    width: min(220px, 60vw);
+  .home-hero {
+    grid-template-columns: 1fr;
+    padding: 48px 0 40px;
   }
-  .home-grid {
-    gap: 12px;
-  }
-  .home-card {
-    flex-direction: column;
-    text-align: center;
-    gap: 10px;
-    padding: 20px 12px;
-  }
-  .home-icon {
-    width: 52px;
-    height: 52px;
-  }
-  .home-icon svg {
-    width: 32px;
-    height: 32px;
-  }
-  .home-card h2 {
-    font-size: 1.1rem;
-  }
-  .home-card p {
-    font-size: 0.78rem;
-    word-break: keep-all;
-  }
-  .home-arrow {
+  .home-vertical {
     display: none;
+  }
+  .home-seal {
+    width: 64px;
+    height: 64px;
+    margin-left: 10px;
+    font-size: 15px;
+    transform: rotate(-6deg) translateY(-10px);
+  }
+  @keyframes home-stamp {
+    from {
+      opacity: 0;
+      transform: rotate(-6deg) translateY(-10px) scale(1.6);
+    }
+  }
+  .home-row {
+    grid-template-columns: 36px 1fr 24px;
+    row-gap: 6px;
+    padding: 20px 6px;
+  }
+  .home-row:hover,
+  .home-row:focus-visible {
+    padding-left: 14px;
+  }
+  .home-name {
+    font-size: 1.9rem;
+  }
+  /* 좁은 화면에선 설명을 이름 아래 줄로 */
+  .home-desc {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    font-size: 0.9rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-logo,
-  .home-card,
-  .home-note {
+  .home-title,
+  .home-seal,
+  .home-row {
     animation: none;
   }
 }

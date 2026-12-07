@@ -3,95 +3,152 @@
  * [AI 사용 표시] Claude(AI)의 도움을 받아 작성
  */
 
+/* 디자인 콘셉트 "한지와 인주": 먹선으로 칸을 나누고, 강조만 인주 빨강 (관상·메인과 같은 말투) */
+.tarot-select,
+.tarot-resume,
+.tarot-result {
+  --tarot-ink-soft: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
+  word-break: keep-all;
+}
+
 /* ── 주제 선택 화면 ── */
 .tarot-select,
 .tarot-resume {
-  background: var(--color-card);
-  border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 20px;
+  margin-bottom: 44px;
 }
 
 .tarot-select h2,
 .tarot-resume h2 {
-  margin: 0 0 16px;
-  font-size: 1.15rem;
-  color: var(--color-gold);
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
 }
 
+/* 주제 3칸: 먹선 테두리 안을 세로 먹선으로 나눔, 고르면 먹색으로 반전 */
 .tarot-topics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--color-line);
+  counter-reset: tarot-topic;
 }
 
 .tarot-topic {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-  border: 1px solid var(--color-sub);
-  border-radius: var(--radius);
+  gap: 6px;
+  padding: 22px 22px 24px;
+  border: none;
+  border-radius: 0;
   background: transparent;
   color: var(--color-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  opacity: 0.7;
+  counter-increment: tarot-topic;
+  transition: background 0.2s, color 0.2s;
 }
-.tarot-topic span {
-  color: var(--color-sub);
-  font-size: 0.85rem;
+.tarot-topic + .tarot-topic {
+  border-left: 1px solid var(--color-line);
 }
-.tarot-topic:hover {
-  opacity: 1;
-}
-.tarot-topic.is-active {
-  border-color: var(--color-gold);
-  opacity: 1;
-  box-shadow: inset 0 0 0 1px var(--color-gold);
-}
-.tarot-topic.is-active strong {
+/* 칸 번호 (一 二 三) */
+.tarot-topic::before {
+  content: counter(tarot-topic, cjk-decimal);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
   color: var(--color-gold);
 }
+.tarot-topic strong {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.tarot-topic span {
+  font-family: var(--font-serif);
+  color: var(--color-sub);
+  font-size: 0.95rem;
+}
+.tarot-topic:hover {
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+.tarot-topic.is-active {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.tarot-topic.is-active::before {
+  color: var(--color-bg); /* 먹색 바탕 위 빨간 번호는 잘 안 보여서 한지색으로 */
+}
+.tarot-topic.is-active span {
+  color: color-mix(in srgb, var(--color-bg) 75%, transparent);
+}
+.tarot-topic:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -4px;
+}
 
+/* 진행 중인 리딩: 아래 먹선으로 끊은 안내 (위쪽은 제목 아래 굵은 먹선이 대신함) */
+.tarot-resume {
+  padding: 0 0 26px;
+  border-bottom: 1px solid var(--color-line);
+}
 .tarot-resume p {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  color: var(--tarot-ink-soft);
+}
+.tarot-resume p strong {
+  color: var(--color-gold);
 }
 .tarot-resume-cards {
-  margin: 0 0 16px;
-  padding-left: 20px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 25%, transparent);
+  font-family: var(--font-serif);
   color: var(--color-sub);
+}
+.tarot-resume-cards li {
+  padding: 8px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 25%, transparent);
 }
 .tarot-resume-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
 }
 
 .tarot-note {
-  color: var(--color-sub);
-  font-size: 0.85rem;
   margin: 12px 0 0;
+  font-family: var(--font-serif);
+  color: var(--color-sub);
+  font-size: 0.88rem;
 }
 
-/* 테두리만 있는 보조 버튼 */
+/* 테두리만 있는 보조 버튼 (먹선 → hover 시 먹색 채움) */
 .tarot-ghost-btn {
-  padding: 8px 16px;
-  border: 1px solid var(--color-sub);
-  border-radius: 999px;
+  display: inline-block;
+  padding: 11px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 0.9rem;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
 }
 .tarot-ghost-btn:hover {
-  border-color: var(--color-gold);
-  color: var(--color-gold-hover);
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 
 /* ── 카드 화면: 창 전체를 덮는 무대 ── */
@@ -107,7 +164,7 @@
   touch-action: none; /* 캔버스 위에서 손가락으로 밀 때 화면이 스크롤되지 않게 */
 }
 
-/* 위쪽 버튼 줄 (높이 64px = tarotSketch.ts의 TOP_BAR) */
+/* 위쪽 버튼 줄 (높이 64px = tarotSketch.ts의 TOP_BAR): 카드 탁자 위에 깐 한지 띠 */
 .tarot-topbar {
   position: absolute;
   top: 0;
@@ -118,6 +175,12 @@
   align-items: center;
   gap: 12px;
   padding: 0 16px;
+  background: var(--color-bg);
+  border-bottom: 2px solid var(--color-line);
+}
+.tarot-topbar .tarot-ghost-btn {
+  padding: 8px 14px;
+  font-size: 0.88rem;
 }
 .tarot-topbar-title {
   flex: 1;
@@ -126,10 +189,14 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-family: var(--font-serif);
   color: var(--color-sub);
 }
 .tarot-topbar-title strong {
-  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--color-text);
 }
 .tarot-topbar-actions {
   display: flex;
@@ -138,61 +205,60 @@
 
 /* 위쪽 줄의 "해석 보기" 버튼 (공통 .btn을 조금 작게) */
 .tarot-topbar-result {
-  padding: 8px 18px;
-  font-size: 0.9rem;
+  padding: 8px 16px;
+  font-size: 0.88rem;
   white-space: nowrap;
 }
 
-/* ── 해석 결과 화면 ── */
+/* ── 해석 결과 화면 (감정서) ── */
 .tarot-result {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   padding: 8px 0 4px;
-  background: var(--color-bg); /* 이미지로 저장할 때 배경이 투명해지지 않게 */
+  /* 저장 이미지는 TarotShareCard가 따로 그리므로 배경 없음 (종이 질감이 그대로 보이게) */
 }
 
+/* 머리말: 굵은 명조 한 줄 + 아래 굵은 먹선 */
 .tarot-result-head {
-  background: var(--color-card);
-  border: 1px solid var(--color-gold);
-  border-radius: var(--radius);
-  padding: 24px;
-  text-align: center;
+  padding: 8px 0 30px;
+  border-bottom: 2px solid var(--color-line);
 }
 .tarot-result-topic {
-  margin: 0 0 6px;
-  color: var(--color-sub);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
+  margin: 0;
+  color: var(--color-gold);
+  font-size: 1rem;
 }
 .tarot-result-question {
-  margin: 0 0 12px;
-  color: var(--color-text);
+  margin: 10px 0 0;
+  font-family: var(--font-serif);
+  color: var(--tarot-ink-soft);
 }
 .tarot-result-head h2 {
-  margin: 8px 0 12px;
-  color: var(--color-gold);
-  font-size: 1.25rem;
-  line-height: 1.5;
-  word-break: keep-all;
+  margin: 12px 0 16px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.7rem, 4.2vw, 2.6rem);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
 }
 .tarot-result-notes {
   margin: 0;
   padding: 0;
   list-style: none;
+  font-family: var(--font-serif);
   color: var(--color-sub);
-  font-size: 0.9rem;
-  line-height: 1.6;
-  word-break: keep-all;
+  font-size: 0.98rem;
+  line-height: 1.75;
 }
 
+/* 카드 한 장 = 가로줄로 나눈 한 줄 (왼쪽 그림 · 오른쪽 글) */
 .tarot-result-card {
   display: flex;
-  gap: 20px;
+  gap: 36px;
   align-items: flex-start;
-  background: var(--color-card);
-  border-radius: var(--radius);
-  padding: 20px;
+  padding: 30px 6px;
+  border-bottom: 1px solid var(--color-line);
 }
 .tarot-result-art {
   flex: none;
@@ -204,84 +270,98 @@
 .tarot-result-body {
   flex: 1;
   min-width: 0;
-  line-height: 1.65;
-  word-break: keep-all;
+  padding-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--tarot-ink-soft);
 }
 .tarot-result-body p {
   margin: 0;
 }
 .tarot-result-pos {
-  color: var(--color-sub);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.3em;
 }
 .tarot-result-body h3 {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 2px 0 8px;
-  font-size: 1.15rem;
+  align-items: baseline;
+  gap: 12px;
+  margin: 6px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--color-text);
 }
+/* 정방향 · 역방향: 작은 글자만 */
 .tarot-result-body h3 span {
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: normal;
-}
-.tarot-result-body h3 .is-up {
-  border: 1px solid var(--color-gold);
-  color: var(--color-gold);
-}
-.tarot-result-body h3 .is-rev {
-  border: 1px solid var(--color-sub);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--color-sub);
 }
+.tarot-result-body h3 .is-rev {
+  color: var(--color-gold);
+}
 
+/* 키워드: 테두리 없이 붉은 글자, 가운뎃점으로 구분 */
 .tarot-result-keywords {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 10px;
+  gap: 2px 10px;
+  margin: 0 0 12px;
   padding: 0;
   list-style: none;
   color: var(--color-gold);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
+}
+.tarot-result-keywords li + li::before {
+  content: '·';
+  margin-right: 10px;
+  color: var(--color-sub);
 }
 
+/* 행동 제안: 왼쪽 붉은 선 */
 .tarot-result-action {
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-left: 3px solid var(--color-gold);
-  border-radius: 8px;
-  background: var(--color-bg);
+  margin-top: 18px;
+  padding: 4px 0 4px 18px;
+  border-left: 2px solid var(--color-gold);
 }
 .tarot-result-action strong {
   display: block;
   margin-bottom: 4px;
-  color: var(--color-gold);
-  font-size: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--color-text);
+  font-size: 1.05rem;
 }
 
-/* 저장 버튼과 구분되는 테두리 버튼 (새 리딩 · 메인으로 가기) — 별자리의 메인 버튼과 같은 모양 */
-.tarot-outline-btn {
+/* 저장 버튼과 구분되는 테두리 버튼 (새 리딩 · 메인으로 가기) = 먹선 보조 버튼 */
+.btn.tarot-outline-btn {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-gold);
-  color: var(--color-gold);
+  border-color: var(--color-line);
+  color: var(--color-text);
   text-decoration: none;
+  transition: background 0.2s, color 0.2s;
 }
-.tarot-outline-btn:hover {
-  background: color-mix(in srgb, var(--color-gold) 15%, transparent);
-  color: var(--color-gold-hover);
+.btn.tarot-outline-btn:hover {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
 }
 
 .tarot-result-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin: 24px 0 8px;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 32px 0 8px;
 }
 
 /* 개발용 카드 미리보기의 닫기 버튼 */
@@ -289,58 +369,94 @@
   position: absolute;
   top: 12px;
   right: 16px;
+  background: var(--color-bg);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .tarot-topics {
     grid-template-columns: 1fr;
+  }
+  .tarot-topic {
+    display: grid;
+    grid-template-columns: 28px auto 1fr;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 16px 16px;
+  }
+  .tarot-topic + .tarot-topic {
+    border-left: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .tarot-topic strong {
+    font-size: 1.5rem;
+  }
+  .tarot-topic span {
+    font-size: 0.88rem;
   }
   .tarot-topbar {
     gap: 6px;
     padding: 0 8px;
   }
   .tarot-topbar .tarot-ghost-btn {
-    padding: 6px 10px;
-    font-size: 0.8rem;
+    padding: 6px 9px;
+    font-size: 0.78rem;
+  }
+  .tarot-topbar-title strong {
+    font-size: 1rem;
   }
   .tarot-topbar-title {
     font-size: 0.85rem;
   }
   .tarot-topbar .tarot-topbar-result {
-    padding: 6px 12px;
-    font-size: 0.8rem;
+    padding: 6px 10px;
+    font-size: 0.78rem;
   }
   /* 좁은 화면: 카드 그림을 위에, 글을 아래에 */
   .tarot-result-card {
     flex-direction: column;
     align-items: center;
-    padding: 16px;
+    gap: 20px;
+    padding: 26px 2px;
+  }
+  .tarot-result-body {
+    width: 100%;
+  }
+  .tarot-result-body h3 {
+    font-size: 1.6rem;
   }
 }
 
 /* ── 결과 이미지 저장용 카드 (TarotShareCard.tsx, 공통 모양은 download.css) ── */
 .tarot-share-question {
   margin: 8px 0 0;
+  font-family: var(--font-serif);
   font-size: 15px;
 }
 .tarot-share-title {
-  font-size: 27px;
+  font-size: 30px;
 }
 .tarot-share-note {
   margin: 2px 0 0;
+  font-family: var(--font-serif);
   color: var(--color-sub);
   font-size: 13px;
 }
+/* 카드 3장: 세로 먹선으로 나눈 세 칸 */
 .tarot-share-spread {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 14px;
 }
 .tarot-share-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 0 14px;
   text-align: center;
+}
+.tarot-share-card + .tarot-share-card {
+  border-left: 1px solid var(--color-line);
 }
 .tarot-share-card canvas {
   display: block;
@@ -348,47 +464,77 @@
 .tarot-share-pos {
   margin: 0 0 6px;
   color: var(--color-gold);
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.3em;
 }
 .tarot-share-card h3 {
   margin: 8px 0 0;
-  font-size: 17px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 19px;
 }
 .tarot-share-card h3 small {
+  font-family: var(--font-serif);
   color: var(--color-sub);
   font-size: 12px;
   font-weight: 400;
 }
+/* 키워드: 테두리 없는 붉은 글자 */
 .tarot-share-card .dl-chips {
   justify-content: center;
+  gap: 2px 8px;
+}
+.tarot-share-card .dl-chips li {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  color: var(--color-gold);
+  font-size: 12px;
 }
 .tarot-share-text {
   margin: 8px 0 0;
+  font-family: var(--font-serif);
   font-size: 13px;
   line-height: 1.6;
 }
-.tarot-share-action h4 {
-  color: var(--color-gold);
+/* 행동 제안: 왼쪽 붉은 선 */
+.dl-box.tarot-share-action {
+  padding: 4px 0 4px 16px;
+  border: none;
+  border-left: 2px solid var(--color-gold);
+  border-radius: 0;
+  background: none;
 }
-/* 리딩 구성 요약 3칸 (메이저 장수 · 정역방향 · 중심 원소) */
+.tarot-share-action h4 {
+  color: var(--color-text);
+}
+/* 리딩 구성 요약 3칸 (메이저 장수 · 정역방향 · 중심 원소): 먹선으로 나눈 세 칸 */
 .tarot-share-profile {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  border: 1px solid var(--color-line);
 }
-.tarot-share-profile li {
+.tarot-share-profile li.dl-box {
   padding: 10px 12px;
+  border: none;
+  border-radius: 0;
+  background: none;
   text-align: center;
+}
+.tarot-share-profile li + li {
+  border-left: 1px solid var(--color-line);
 }
 .tarot-share-profile strong {
   display: block;
   margin: 0 0 2px;
   color: var(--color-text);
+  font-family: var(--font-display);
+  font-weight: 900;
   font-size: 18px;
   line-height: 1.3;
 }

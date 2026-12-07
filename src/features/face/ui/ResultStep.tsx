@@ -1,13 +1,12 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import DownloadButton from '../../download/DownloadButton';
 import type { Analysis, Reading } from '../types';
 import DevPanel from './DevPanel';
 import FaceShareCard from './FaceShareCard';
 import FaceCanvas from './FaceCanvas';
-import RadarChart from './RadarChart';
 
-// 결과 화면: 대표 유형 → 얼굴 측정 그림 → 운세 지표 → 삼정 → 부위별 풀이 → 계산 근거
+// 결과 화면 (관상 감정서): 대표 유형 + 도장 → 얼굴 측정 그림 | 운세 지표 · 삼정 → 부위별 풀이 → 계산 근거
 type Props = { analysis: Extract<Analysis, { ok: true }>; onRetry: () => void };
 
 export default function ResultStep({ analysis, onRetry }: Props) {
@@ -19,37 +18,56 @@ export default function ResultStep({ analysis, onRetry }: Props) {
       {/* id는 결과 저장(장진영 님 DownloadButton)이 저장할 영역을 찾는 데 사용 */}
       <div id="face-result" className="face-result-body">
         <header className="face-type">
-          <p className="face-eyebrow">당신의 관상</p>
+          <p className="face-eyebrow">관상 감정서 · 제 {serial()} 호</p>
           <h2 className="face-type-title">{reading.type.title}</h2>
-          <p className="face-sub">{reading.type.summary}</p>
+          <p className="face-lead">{reading.type.summary}</p>
+          <div className="face-stamp" aria-hidden="true">
+            運勢
+            <br />
+            硏究所
+            <br />印
+          </div>
         </header>
 
-        <div className="face-frame">
-          <FaceCanvas
-            image={analysis.image}
-            points={analysis.points}
-            hairline={analysis.hairline.kind === 'found' ? analysis.hairline.point : null}
-            lines={analysis.lines}
-            showIndices={showIndices}
-          />
+        <div className="face-result-main">
+          <div className="face-frame">
+            <FaceCanvas
+              image={analysis.image}
+              points={analysis.points}
+              hairline={analysis.hairline.kind === 'found' ? analysis.hairline.point : null}
+              lines={analysis.lines}
+              showIndices={showIndices}
+            />
+          </div>
+
+          <div className="face-result-side">
+            <section>
+              <h3 className="face-card-title">
+                운세 지표 <em>다섯 가지</em>
+              </h3>
+              <ScoreBars scores={reading.scores} />
+            </section>
+
+            <section>
+              <h3 className="face-card-title">
+                삼정 <em>{reading.samjeong.title}</em>
+              </h3>
+              <Samjeong samjeong={reading.samjeong} />
+            </section>
+          </div>
         </div>
 
-        <section className="face-card">
-          <h3 className="face-card-title">운세 지표</h3>
-          <RadarChart scores={reading.scores} />
-        </section>
-
-        <section className="face-card">
-          <h3 className="face-card-title">삼정 · 인생의 흐름</h3>
-          <Samjeong samjeong={reading.samjeong} />
-        </section>
-
-        <section className="face-card">
-          <h3 className="face-card-title">부위별 풀이</h3>
+        <section className="face-traits">
+          <h3 className="face-card-title">
+            부위별 풀이 <em>여섯 곳</em>
+          </h3>
           {reading.traits.map((trait) => (
             <article key={trait.key} className="face-trait">
               <p className="face-trait-part">{trait.part}</p>
-              <h4 className="face-trait-title">{trait.title}</h4>
+              <div>
+                <h4 className="face-trait-title">{trait.title}</h4>
+                <p className="face-trait-text">{trait.text}</p>
+              </div>
               <div className="face-gauge" role="img" aria-label={`${trait.part}: ${trait.measured}`}>
                 <div className="face-gauge-track">
                   <span className="face-gauge-mark" style={{ left: `${trait.position}%` }} />
@@ -59,9 +77,8 @@ export default function ResultStep({ analysis, onRetry }: Props) {
                     <span key={name}>{name}</span>
                   ))}
                 </div>
+                <p className="face-trait-measured">{trait.measured}</p>
               </div>
-              <p className="face-trait-text">{trait.text}</p>
-              <p className="face-trait-measured">측정 근거 · {trait.measured}</p>
             </article>
           ))}
         </section>
@@ -100,6 +117,28 @@ export default function ResultStep({ analysis, onRetry }: Props) {
   );
 }
 
+// 감정서 번호: 오늘 날짜의 월·일 (예: 12월 7일 → 1207)
+function serial() {
+  const d = new Date();
+  return `${d.getMonth() + 1}${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// 운세 지표: 가는 선 막대, 가장 높은 지표만 붉은색
+function ScoreBars({ scores }: { scores: Reading['scores'] }) {
+  const best = Math.max(...scores.map((s) => s.score));
+  return (
+    <ul className="face-scores">
+      {scores.map((s) => (
+        <li key={s.key} className={s.score === best ? 'is-best' : ''}>
+          <span>{s.label}</span>
+          <i style={{ '--v': `${s.score}%` } as CSSProperties} />
+          <b>{s.score}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // 상정(이마)을 어떻게 쟀는지 알려주는 문구
 const SAMJEONG_NOTE: Record<Reading['samjeong']['hairline'], string> = {
   found: '측정 근거 · 머리카락이 시작되는 곳부터 미간, 코 밑, 턱 끝까지의 세로 길이 비율',
@@ -122,15 +161,13 @@ function Samjeong({ samjeong }: { samjeong: Reading['samjeong'] }) {
           <div
             key={part.key}
             className={`face-samjeong-part${samjeong.key === part.key ? ' is-top' : ''}`}
-            style={{ flexGrow: samjeong.ratios[part.key] }}
           >
-            <strong>{part.name}</strong>
-            <span>{part.era}</span>
-            <em>{Math.round(samjeong.ratios[part.key] * 100)}%</em>
+            <span>{part.name}</span>
+            <strong>{Math.round(samjeong.ratios[part.key] * 100)}%</strong>
+            <small>{part.era}</small>
           </div>
         ))}
       </div>
-      <h4 className="face-trait-title">{samjeong.title}</h4>
       <p className="face-trait-text">{samjeong.text}</p>
       <p className="face-trait-measured">{SAMJEONG_NOTE[samjeong.hairline]}</p>
     </>

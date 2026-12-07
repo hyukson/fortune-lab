@@ -1,10 +1,12 @@
 /* 손금 페이지 전용 스타일 — 클래스는 모두 palm- 으로 시작
-   색은 theme.css 변수만 사용 (투명도는 color-mix로 조절) */
+   색은 theme.css 변수만 사용 (투명도는 color-mix로 조절)
+   디자인 콘셉트 "한지와 인주": 먹선으로 칸을 나누고, 강조만 인주 빨강 (관상 페이지와 같은 모양) */
 
 .palm {
-  --palm-line: color-mix(in srgb, var(--color-sub) 22%, transparent);
-  --palm-gold-soft: color-mix(in srgb, var(--color-gold) 14%, transparent);
-  --palm-gold-mid: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  --palm-line: color-mix(in srgb, var(--color-line) 20%, transparent);
+  --palm-ink-soft: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
+  --palm-gold-soft: color-mix(in srgb, var(--color-gold) 8%, transparent);
+  font-family: var(--font-serif);
   word-break: keep-all; /* 한글 단어 중간에서 줄이 바뀌지 않게 */
 }
 
@@ -26,29 +28,25 @@
   }
 }
 
-/* 아치형 액자 */
+/* 사진 틀: 직사각형 + 이중 먹선 */
 .palm-frame {
   position: relative;
-  width: min(100%, 320px);
+  width: min(100% - 16px, 320px);
   aspect-ratio: 4 / 5;
-  margin-bottom: 10px;
+  margin: 8px 8px 16px;
   overflow: hidden;
-  border-radius: 50% 50% 20px 20px / 40% 40% 20px 20px;
-  background: var(--color-card);
-  border: 1px solid var(--palm-gold-mid);
-  box-shadow:
-    0 0 0 6px var(--palm-gold-soft),
-    0 30px 70px -28px var(--palm-gold-mid);
-  transition: border-color 0.3s, box-shadow 0.3s;
+  background: color-mix(in srgb, var(--color-card) 60%, transparent);
+  border: 1px solid var(--color-line);
+  outline: 1px solid var(--color-line);
+  outline-offset: 6px;
+  transition: outline-color 0.3s, border-color 0.3s;
 }
 .palm-frame.is-ready {
   border-color: var(--color-gold);
-  box-shadow:
-    0 0 0 7px color-mix(in srgb, var(--color-gold) 35%, transparent),
-    0 30px 70px -20px var(--color-gold);
+  outline-color: var(--color-gold);
 }
 .palm-frame.is-dimmed .palm-photo {
-  filter: grayscale(0.7) brightness(0.45);
+  filter: grayscale(0.8) brightness(0.55);
 }
 
 .palm-photo,
@@ -68,58 +66,72 @@
   pointer-events: none;
 }
 
+/* ── 글자 ── */
+.palm-kicker {
+  margin: 0;
+  color: var(--color-gold);
+  font-size: 1.05rem;
+}
 .palm-headline {
   margin: 6px 0 0;
   font-family: var(--font-display);
-  font-size: 1.45rem;
-  line-height: 1.4;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
   color: var(--color-text);
 }
 .palm-sub {
   margin: 0;
-  color: var(--color-sub);
-  font-size: 0.95rem;
+  color: var(--palm-ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.85;
 }
 .palm-fineprint {
   margin: 0;
-  color: color-mix(in srgb, var(--color-sub) 75%, transparent);
-  font-size: 0.8rem;
+  color: var(--color-sub);
+  font-family: var(--font); /* 작은 글씨는 바탕체보다 고딕이 잘 읽힘 */
+  font-size: 0.85rem;
+  line-height: 1.6;
 }
 .palm-notice {
   margin: 0;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: var(--palm-gold-soft);
+  padding: 10px 0;
+  border-top: 1px solid var(--color-gold);
+  border-bottom: 1px solid var(--color-gold);
   color: var(--color-gold);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
+/* 촬영 요령: 가운뎃점으로 이어 쓴 한 줄 */
 .palm-tips {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin: 6px 0 0;
+  gap: 4px 10px;
+  margin: 2px 0;
   padding: 0;
   list-style: none;
+  color: var(--color-text);
+  font-size: 0.95rem;
 }
-.palm-tips li {
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--palm-line);
-  color: var(--color-sub);
-  font-size: 0.85rem;
+.palm-tips li + li::before {
+  content: '·';
+  margin-right: 10px;
+  color: var(--color-gold);
 }
 
+/* ── 버튼: 먹색 채움(주, 공통 .btn) + 먹선(보조) ── */
 .palm-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin: 8px 0;
+  margin: 10px 0 4px;
 }
 .palm-actions--center {
-  margin-top: 20px;
+  margin-top: 28px;
+  justify-content: flex-start;
   align-items: flex-start;
 }
 .palm-save {
@@ -129,11 +141,14 @@
   gap: 6px;
 }
 
-/* 보조 버튼: 테두리만 금색 */
+/* 보조 버튼: 먹선 테두리, 마우스를 올리면 먹으로 채움 */
 .btn.palm-btn-sub {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--color-gold);
-  box-shadow: inset 0 0 0 2px var(--color-gold);
+  color: var(--color-text);
+  box-shadow: none;
+  transition: background 0.2s, color 0.2s;
 }
 /* 링크로 만든 버튼(메인으로)은 글 줄 간격을 물려받아 더 커지므로 <button>과 같게 맞춤 */
 a.btn.palm-btn-sub {
@@ -141,9 +156,8 @@ a.btn.palm-btn-sub {
   text-decoration: none;
 }
 .btn.palm-btn-sub:hover {
-  background: var(--palm-gold-soft);
-  color: var(--color-gold-hover);
-  box-shadow: inset 0 0 0 2px var(--color-gold-hover);
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 /* 가장 약한 버튼: 글자만 */
 .palm-btn-ghost {
@@ -152,6 +166,9 @@ a.btn.palm-btn-sub {
   background: transparent;
   color: var(--color-sub);
   font: inherit;
+  font-family: var(--font);
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 .palm-btn-ghost:hover {
@@ -166,13 +183,13 @@ a.btn.palm-btn-sub {
 }
 .palm-guide-outline rect {
   fill: none;
-  stroke: var(--color-sub);
-  stroke-width: 3;
-  opacity: 0.55;
+  stroke: var(--color-text);
+  stroke-width: 2.4;
+  opacity: 0.7;
 }
 .palm-guide-line {
   fill: none;
-  stroke-width: 3.5;
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -196,19 +213,63 @@ a.btn.palm-btn-sub {
   }
 }
 
-/* ── 안내 화면 ── */
+/* ── 안내 화면: 왼쪽 글 · 오른쪽 그림 틀 ── */
+.palm-intro {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 72px;
+  align-items: center;
+  max-width: none;
+  padding: 24px 44px 24px 0;
+  text-align: left;
+}
+.palm-intro-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+.palm-intro .palm-headline {
+  font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+  line-height: 1.25;
+}
+.palm-intro .palm-tips,
+.palm-intro .palm-actions {
+  justify-content: flex-start;
+}
+.palm-frame-wrap {
+  position: relative;
+}
+.palm-intro .palm-frame {
+  width: 100%;
+  margin: 0;
+}
+/* 그림 틀 오른쪽 세로 글씨 */
+.palm-vertical {
+  position: absolute;
+  top: 0;
+  right: -42px;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.5em;
+  color: var(--color-sub);
+}
 .palm-drop {
   display: grid;
   place-items: center;
 }
 .palm-drop.is-dragging {
   border-color: var(--color-gold);
-  background: color-mix(in srgb, var(--color-gold) 12%, var(--color-card));
+  outline-color: var(--color-gold);
+  background: var(--palm-gold-soft);
 }
 .palm-intro-guide {
   width: 78%;
   height: auto;
-  margin-top: 12%;
+  margin-top: 6%;
 }
 .palm-drop-hint {
   position: absolute;
@@ -216,78 +277,83 @@ a.btn.palm-btn-sub {
   left: 0;
   right: 0;
   margin: 0;
-  color: color-mix(in srgb, var(--color-sub) 70%, transparent);
+  text-align: center;
+  color: var(--color-sub);
   font-size: 0.75rem;
 }
-.palm-sparkle {
-  position: absolute;
-  color: var(--color-gold);
-  animation: palm-twinkle 2.6s ease-in-out infinite;
-}
-.palm-sparkle--a {
-  top: 22%;
-  left: 14%;
-  font-size: 1.4rem;
-}
-.palm-sparkle--b {
-  top: 30%;
-  right: 13%;
-  font-size: 0.9rem;
-  animation-delay: 0.9s;
-}
-.palm-sparkle--c {
-  bottom: 22%;
-  right: 18%;
-  font-size: 1.1rem;
-  animation-delay: 1.7s;
-}
-@keyframes palm-twinkle {
-  50% {
-    opacity: 0.25;
-    transform: scale(0.8);
+@media (hover: none) {
+  .palm-drop-hint {
+    display: none;
   }
 }
+/* 예전 반짝이 장식 (지금은 쓰지 않음) */
+.palm-sparkle {
+  display: none;
+}
 
-/* 손 선택 (왼손/오른손 · 주로 쓰는 손) */
+/* 손 선택 (왼손/오른손 · 주로 쓰는 손): 글자 + 붉은 밑줄 */
 .palm-choice {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   margin: 4px 0 0;
-  padding: 16px 16px 14px;
-  border: 1px solid var(--palm-line);
-  border-radius: var(--radius);
+  padding: 16px 0;
+  border: none;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
 }
 .palm-choice legend {
-  padding: 0 8px;
+  float: left;
+  margin-bottom: 4px;
+  padding: 0;
   font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.05rem;
   color: var(--color-text);
 }
-.palm-segment {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--color-bg);
-  border: 1px solid var(--palm-line);
+.palm-choice-row {
+  clear: both;
+  display: flex;
+  align-items: center;
+  gap: 18px;
 }
-.palm-segment label {
-  min-width: 6.5em;
-  padding: 6px 14px;
-  border-radius: 999px;
+.palm-choice-label {
+  flex: none;
+  width: 6.5em;
   color: var(--color-sub);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+}
+.palm-segment {
+  display: flex;
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid var(--color-line);
+}
+/* 선택지: 먹선 칸으로 나누고, 고른 칸은 먹색으로 채움 (누를 수 있는 버튼임이 잘 보이게) */
+.palm-segment label {
+  flex: 1;
+  padding: 10px 16px;
+  color: var(--color-text);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  text-align: center;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
+.palm-segment label + label {
+  border-left: 1px solid var(--color-line);
+}
+.palm-segment label:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
 .palm-segment label.is-on {
-  background: var(--color-gold);
+  background: var(--color-text);
   color: var(--color-bg);
   font-weight: 700;
 }
 .palm-segment label:has(input:focus-visible) {
-  outline: 2px solid var(--color-gold-hover);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
 .palm-segment input {
@@ -296,9 +362,9 @@ a.btn.palm-btn-sub {
   pointer-events: none;
 }
 .palm-choice-result {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--color-text);
-  font-size: 0.95rem;
+  font-size: 0.98rem;
 }
 .palm-choice-result b {
   color: var(--color-gold);
@@ -321,10 +387,10 @@ a.btn.palm-btn-sub {
   opacity: 0;
 }
 .palm-camera-guide .palm-guide-outline rect {
-  stroke: var(--color-text);
+  stroke: var(--color-bg);
   stroke-width: 2.5;
   stroke-dasharray: 6 6;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .palm-frame.is-ready .palm-camera-guide .palm-guide-outline rect {
   stroke: var(--color-gold);
@@ -349,9 +415,10 @@ a.btn.palm-btn-sub {
   transition: transform 0.12s linear;
 }
 .palm-hint {
-  margin: 0;
+  margin: 4px 0 0;
   min-height: 1.6em;
   font-family: var(--font-display);
+  font-weight: 600;
   font-size: 1.15rem;
   color: var(--color-text);
 }
@@ -365,201 +432,242 @@ a.btn.palm-btn-sub {
   left: 0;
   right: 0;
   top: 0;
-  height: 34%;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-gold) 45%, transparent));
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-gold) 40%, transparent));
   border-bottom: 2px solid var(--color-gold);
-  animation: palm-sweep 1.8s ease-in-out infinite;
+  animation: palm-sweep 1.6s ease-in-out infinite;
 }
 @keyframes palm-sweep {
   from {
     transform: translateY(-100%);
   }
   to {
-    transform: translateY(300%);
+    transform: translateY(340%);
   }
 }
+/* 진행 단계: 가로줄로 나눈 목록 */
 .palm-checklist {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  width: 100%;
   margin: 4px 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--color-line);
   text-align: left;
-  color: color-mix(in srgb, var(--color-sub) 60%, transparent);
+  color: var(--color-sub);
   font-size: 0.95rem;
 }
 .palm-checklist li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--palm-line);
   transition: color 0.3s;
+}
+.palm-checklist li:last-child {
+  border-bottom-color: var(--color-line);
 }
 .palm-checklist li.is-now {
   color: var(--color-text);
+  font-weight: 700;
 }
 .palm-checklist li.is-done {
-  color: var(--color-gold);
+  color: var(--color-text);
 }
 .palm-check {
   flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
   position: relative;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
 }
 .is-now .palm-check {
-  border-top-color: transparent;
-  animation: palm-spin 0.9s linear infinite;
+  border-color: var(--color-gold);
+  animation: palm-blink 0.9s ease-in-out infinite alternate;
 }
 .is-done .palm-check {
+  border-color: var(--color-gold);
   background: var(--color-gold);
 }
 .is-done .palm-check::after {
   content: '';
   position: absolute;
-  left: 4px;
-  top: 1px;
+  left: 3.5px;
+  top: 0.5px;
   width: 4px;
   height: 8px;
   border: solid var(--color-bg);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-@keyframes palm-spin {
+@keyframes palm-blink {
   to {
-    transform: rotate(360deg);
+    background: var(--color-gold);
   }
 }
 
-/* ── 결과 ── */
+/* ── 다시 찍기 ── */
+.palm-retry .palm-tips {
+  margin-top: 4px;
+}
+
+/* ── 결과 (손금 감정서) ── */
 .palm-result {
-  max-width: 880px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  padding: 8px 0;
+  text-align: left;
   animation: palm-in 0.6s ease both;
 }
 
+/* 대표 유형: 큰 제목 + 오른쪽 붉은 네모 도장, 아래 굵은 먹선 */
 .palm-hero {
-  text-align: center;
-  margin-bottom: 24px;
+  position: relative;
+  padding: 8px 140px 30px 0;
+  border-bottom: 2px solid var(--color-line);
 }
-.palm-kicker {
-  margin: 0;
+.palm-hero .palm-kicker {
   color: var(--color-sub);
   font-size: 0.9rem;
-  letter-spacing: 0.08em;
 }
 .palm-type {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin: 6px 0;
+  margin: 12px 0 14px;
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 7vw, 2.4rem);
-  line-height: 1.3;
-  color: var(--color-gold);
+  font-weight: 900;
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--color-text);
 }
 .palm-type-symbol {
+  position: absolute;
+  right: 12px;
+  top: 0;
   display: grid;
   place-items: center;
-  width: 1.5em;
-  height: 1.5em;
-  border-radius: 50%;
-  border: 1px solid var(--palm-gold-mid);
-  background: var(--palm-gold-soft);
-  font-size: 0.8em;
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--color-gold);
+  outline: 1px solid var(--color-gold);
+  outline-offset: -9px;
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 46px;
+  line-height: 1;
+  transform: rotate(-6deg);
+  opacity: 0.9;
+  animation: palm-stamp 0.45s 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes palm-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.7);
+  }
 }
 .palm-type-sub {
   margin: 0;
-  color: var(--color-text);
-  font-size: 1.05rem;
+  color: var(--palm-ink-soft);
+  font-size: 1.1rem;
+  line-height: 1.7;
 }
 .palm-type-best {
-  display: inline-block;
-  margin: 12px 0 0;
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: var(--palm-gold-soft);
+  margin: 10px 0 0;
   color: var(--color-gold);
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
-
+.palm-type-best::before {
+  content: '一';
+  margin-right: 10px;
+}
 .palm-frame-note {
-  max-width: 560px;
-  margin: 12px auto 0;
+  margin: 12px 0 0;
   color: var(--color-sub);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
 }
 
+/* 단락: 배경 상자 없이 소제목 + 먹선 */
 .palm-card {
-  margin-bottom: 18px;
-  padding: 22px 22px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--color-card) 88%, transparent);
-  border: 1px solid var(--palm-line);
+  margin: 0;
+  padding: 0;
   text-align: left;
 }
 .palm-card > p {
-  margin: 12px 0 0;
+  margin: 14px 0 0;
+  color: var(--palm-ink-soft);
+  font-size: 1rem;
+  line-height: 1.8;
 }
 .palm-card h4 {
   margin: 0 0 8px;
-  font-size: 1.02rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.2rem;
+  line-height: 1.3;
   color: var(--color-text);
 }
 .palm-card h4 small {
-  margin-left: 6px;
-  color: var(--color-sub);
+  margin-left: 8px;
+  font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  color: var(--color-sub);
 }
+/* 소제목: 굵은 명조 + 옆에 작은 설명 */
 .palm-card-title {
-  margin: 0 0 14px;
+  margin: 0 0 18px;
   font-family: var(--font-display);
-  font-size: 1.1rem;
-  color: var(--color-gold);
+  font-weight: 900;
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+.palm-card-title em {
+  margin-left: 10px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 0.9rem;
+  font-style: normal;
+  color: var(--color-sub);
 }
 
+/* 손금 그림 | 운세 지표 */
 .palm-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: stretch; /* 두 카드 높이를 맞춤 */
-}
-.palm-hero-grid > .palm-card {
-  margin-bottom: 0;
-}
-.palm-hero-grid + .palm-card {
-  margin-top: 18px;
-}
-@media (max-width: 760px) {
-  .palm-hero-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
 }
 
 .palm-canvas-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 18px;
+}
+.palm-canvas {
+  max-width: calc(100% - 14px);
+  margin: 7px;
+  border: 1px solid var(--color-line);
+  outline: 1px solid var(--color-line);
+  outline-offset: 6px;
+  line-height: 0;
 }
 .palm-canvas canvas {
   display: block;
   max-width: 100%;
   height: auto !important;
-  border-radius: 12px;
 }
 .palm-legend {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: var(--color-sub);
 }
 .palm-legend li {
@@ -568,15 +676,15 @@ a.btn.palm-btn-sub {
   gap: 6px;
 }
 .palm-legend li.is-missing {
-  opacity: 0.4;
+  opacity: 0.45;
   text-decoration: line-through;
 }
 
+/* 선 표시: 작은 네모 */
 .palm-dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  width: 9px;
+  height: 9px;
   flex: none;
 }
 .palm-dot--life {
@@ -589,24 +697,27 @@ a.btn.palm-btn-sub {
   background: var(--color-text);
 }
 
-/* 레이더 차트 */
+/* 레이더 차트: 먹선 */
 .palm-radar {
   display: block;
-  width: min(100%, 280px);
-  margin: 0 auto;
+  width: min(100%, 260px);
+  margin: 0 auto 8px;
   overflow: visible;
 }
 .palm-radar-ring {
   fill: none;
   stroke: var(--palm-line);
 }
+.palm-radar-ring:last-of-type {
+  stroke: color-mix(in srgb, var(--color-line) 45%, transparent);
+}
 .palm-radar-axis {
   stroke: var(--palm-line);
 }
 .palm-radar-shape {
-  fill: color-mix(in srgb, var(--color-gold) 28%, transparent);
-  stroke: var(--color-gold);
-  stroke-width: 2;
+  fill: color-mix(in srgb, var(--color-text) 8%, transparent);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
 .palm-radar-dot {
@@ -614,50 +725,61 @@ a.btn.palm-btn-sub {
 }
 .palm-radar-label {
   fill: var(--color-sub);
+  font-family: var(--font);
   font-size: 12px;
 }
 .palm-radar-value {
   fill: var(--color-text);
+  font-family: var(--font-display);
   font-weight: 700;
 }
 
+/* 운세 지표: 가는 선 위의 굵은 먹 막대, 가장 높은 지표만 붉은색 */
 .palm-scores {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  gap: 14px;
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 .palm-scores li {
   display: grid;
-  grid-template-columns: 4em 1fr 2.2em;
+  grid-template-columns: 60px 1fr 36px;
   align-items: center;
-  column-gap: 10px;
-  font-size: 0.9rem;
+  column-gap: 14px;
+  row-gap: 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .palm-scores small {
   grid-column: 2 / -1;
-  color: color-mix(in srgb, var(--color-sub) 80%, transparent);
-  font-size: 0.75rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  color: var(--color-sub);
+  font-size: 0.78rem;
 }
 .palm-score-name {
   color: var(--color-text);
 }
 .palm-score-bar {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--palm-line);
-  overflow: hidden;
+  position: relative;
+  height: 8px;
+  background: linear-gradient(var(--palm-line), var(--palm-line)) center / 100% 2px no-repeat;
 }
 .palm-score-bar span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--color-gold);
+  background: var(--color-text);
 }
 .palm-scores b {
   text-align: right;
+  color: var(--color-text);
+}
+.palm-scores .is-best .palm-score-bar span {
+  background: var(--color-gold);
+}
+.palm-scores .is-best b,
+.palm-scores .is-best .palm-score-name {
   color: var(--color-gold);
 }
 
@@ -665,7 +787,9 @@ a.btn.palm-btn-sub {
 .palm-handtype {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
 }
 .palm-handtype-symbol {
   display: grid;
@@ -673,36 +797,40 @@ a.btn.palm-btn-sub {
   flex: none;
   width: 64px;
   height: 64px;
-  border-radius: 50%;
-  border: 1px solid var(--palm-gold-mid);
-  background: var(--palm-gold-soft);
+  border: 1px solid var(--color-gold);
+  outline: 1px solid var(--color-gold);
+  outline-offset: -6px;
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-weight: 900;
+  font-size: 1.9rem;
   color: var(--color-gold);
 }
 
+/* 특징 낱말: 가운뎃점으로 이어 쓴 한 줄 */
 .palm-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.palm-chips li {
-  padding: 2px 10px;
-  border-radius: 999px;
   color: var(--color-gold);
-  box-shadow: inset 0 0 0 1px var(--palm-gold-mid);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
+}
+.palm-chips li + li::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--color-gold);
 }
 
-/* 측정 막대 */
+/* 측정 막대: 가운데 굵은 구간이 내 구간, 붉은 점이 내 값 */
 .palm-gauges {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px 20px;
-  margin-top: 16px;
+  gap: 14px 40px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--palm-line);
 }
 .palm-gauge {
   margin: 10px 0;
@@ -710,56 +838,50 @@ a.btn.palm-btn-sub {
 .palm-gauge-head {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 6px;
-  font-size: 0.8rem;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
   color: var(--color-sub);
 }
 .palm-gauge-head b {
+  font-family: var(--font-display);
   color: var(--color-text);
 }
 .palm-gauge-bar {
   position: relative;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--color-bg);
+  height: 2px;
+  background: var(--palm-line);
 }
 .palm-gauge-zone {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-right: 2px solid var(--color-card);
 }
-.palm-gauge-zone:first-child {
-  border-radius: 999px 0 0 999px;
-}
-.palm-gauge-zone:nth-last-child(2) {
-  border-right: none;
-  border-radius: 0 999px 999px 0;
+.palm-gauge-zone + .palm-gauge-zone {
+  border-left: 1px solid color-mix(in srgb, var(--color-line) 45%, transparent);
 }
 .palm-gauge-zone.is-on {
-  background: color-mix(in srgb, var(--color-gold) 45%, transparent);
+  background: var(--color-line);
 }
 .palm-gauge-marker {
   position: absolute;
   top: 50%;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--color-gold);
-  border: 3px solid var(--color-card);
+  transform: translate(-50%, -50%);
 }
 .palm-gauge-labels {
   position: relative;
   height: 1.4em;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .palm-gauge-labels span {
   position: absolute;
   top: 0;
   text-align: center;
-  color: color-mix(in srgb, var(--color-sub) 70%, transparent);
-  font-size: 0.72rem;
+  color: var(--color-sub);
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 .palm-gauge-labels span.is-on {
@@ -767,138 +889,162 @@ a.btn.palm-btn-sub {
   font-weight: 700;
 }
 
-/* 3대 손금 */
+/* 3대 손금: 가로줄로 나눈 목록 (왼쪽 선 이름 | 오른쪽 풀이) */
 .palm-lines {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-@media (min-width: 640px) {
-  .palm-lines {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 .palm-line-card {
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--color-bg);
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  column-gap: 24px;
+  row-gap: 6px;
+  align-items: start;
+  padding: 22px 6px;
+  border-top: 1px solid var(--color-line);
+}
+.palm-line-card:last-child {
+  border-bottom: 1px solid var(--color-line);
 }
 .palm-line-card h4 {
+  grid-row: 1 / span 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 1.4rem;
 }
 .palm-line-card h4 small {
-  margin-left: 0;
+  flex-basis: 100%;
+  margin-left: 17px;
+}
+.palm-line-card > :not(h4) {
+  grid-column: 2;
 }
 .palm-line-card p {
-  margin: 10px 0 0;
-  font-size: 0.9rem;
+  margin: 0;
+  color: var(--palm-ink-soft);
+  font-size: 0.97rem;
+  line-height: 1.75;
 }
 
-/* 손가락 비율 */
+/* 손가락 비율: 먹선으로 나눈 두 칸 */
 .palm-finger-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+.palm-finger-grid > div {
+  padding: 20px 24px 20px 0;
+}
+.palm-finger-grid > div + div {
+  padding: 20px 0 20px 24px;
+  border-left: 1px solid var(--color-line);
 }
 .palm-finger-grid p {
   margin: 4px 0 0;
-  font-size: 0.9rem;
+  color: var(--palm-ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.75;
 }
 
 /* 손금 유형 도감 */
 .palm-atlas-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
+  gap: 6px 22px;
+  margin-bottom: 18px;
 }
 .palm-atlas-tab {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--palm-line);
+  padding: 0 0 3px;
+  border: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--color-sub);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem;
   cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
 }
 .palm-atlas-tab:hover {
   color: var(--color-text);
 }
 .palm-atlas-tab.is-on {
   border-color: var(--color-gold);
-  background: var(--palm-gold-soft);
   color: var(--color-gold);
   font-weight: 700;
+}
+.palm-atlas-tab:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
 }
 .palm-atlas-note {
   margin: 4px 0 10px;
   color: var(--color-sub);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
+/* 먹선으로 나눈 칸 (칸 사이 1px 틈에 먹색 바탕이 비침) */
 .palm-atlas-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-line);
+  background: var(--color-line);
 }
 .palm-atlas-grid--four {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (min-width: 820px) {
-  .palm-atlas-grid--four {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .palm-atlas-card {
   position: relative;
-  padding: 14px;
-  border-radius: 12px;
+  padding: 16px;
   background: var(--color-bg);
-  border: 1px solid transparent;
-  opacity: 0.72;
-  transition: opacity 0.2s;
-}
-.palm-atlas-card:hover {
-  opacity: 1;
+  transition: background 0.2s;
 }
 .palm-atlas-card.is-mine {
-  opacity: 1;
-  border-color: var(--color-gold);
-  box-shadow: 0 0 0 3px var(--palm-gold-soft);
+  background: color-mix(in srgb, var(--color-gold) 4%, var(--color-bg));
+  box-shadow: inset 0 3px 0 var(--color-gold);
 }
 .palm-atlas-card h4 {
   margin: 6px 0 4px;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
+}
+.palm-atlas-card.is-mine h4 {
+  color: var(--color-gold);
 }
 .palm-atlas-card p {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
   color: var(--color-sub);
 }
 .palm-atlas-card .palm-atlas-basis {
   margin-bottom: 4px;
-  color: var(--color-gold);
-  font-size: 0.75rem;
+  color: var(--color-text);
+  font-size: 0.78rem;
 }
 .palm-atlas-badge {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--color-gold);
-  color: var(--color-bg);
+  top: 12px;
+  right: 12px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold);
+  font-family: var(--font);
   font-size: 0.7rem;
   font-weight: 700;
 }
 .palm-atlas-symbol {
   display: block;
   font-family: var(--font-display);
+  font-weight: 900;
   font-size: 1.8rem;
   line-height: 1.2;
+  color: var(--color-text);
+}
+.palm-atlas-card.is-mine .palm-atlas-symbol {
   color: var(--color-gold);
 }
 .palm-atlas-mini {
@@ -921,22 +1067,30 @@ a.btn.palm-btn-sub {
   stroke: var(--color-text);
 }
 
-/* 계산 방법 */
+/* 계산 방법: 위아래 먹선 */
 .palm-method {
-  margin-top: 4px;
-  padding: 16px 22px;
-  border-radius: var(--radius);
-  border: 1px solid var(--palm-line);
-  color: var(--color-text);
+  padding: 14px 4px;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-sub);
+  font-size: 0.9rem;
 }
 .palm-method summary {
-  cursor: pointer;
-  color: var(--color-gold);
+  color: var(--color-text);
+  font-family: var(--font);
   font-weight: 700;
+  cursor: pointer;
 }
 .palm-method ol {
+  margin: 14px 0;
   padding-left: 20px;
-  font-size: 0.9rem;
+  line-height: 1.7;
+}
+.palm-method li + li {
+  margin-top: 6px;
+}
+.palm-method b {
+  color: var(--color-text);
 }
 .palm-method .palm-fineprint {
   margin-top: 8px;
@@ -947,30 +1101,100 @@ a.btn.palm-btn-sub {
 .palm-table {
   width: 100%;
   border-collapse: collapse;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
   font-size: 0.88rem;
 }
 .palm-table th,
 .palm-table td {
-  padding: 6px 8px;
+  padding: 8px;
   text-align: center;
   border-bottom: 1px solid var(--palm-line);
+  color: var(--color-text);
 }
 .palm-table th {
+  border-bottom-color: var(--color-line);
   color: var(--color-sub);
   font-weight: 400;
 }
 
 .palm-note {
-  margin: 20px 0 0;
-  text-align: center;
+  margin: -20px 0 0;
   color: var(--color-sub);
   font-size: 0.85rem;
 }
 .palm-credit {
-  margin: 4px 0 0;
-  text-align: center;
-  color: color-mix(in srgb, var(--color-sub) 75%, transparent);
+  margin: -36px 0 0;
+  color: var(--color-sub);
   font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+/* ── 좁은 화면: 한 줄로 쌓기 ── */
+@media (max-width: 760px) {
+  .palm-intro {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 8px 0;
+  }
+  .palm-frame-wrap {
+    order: -1;
+  }
+  .palm-intro .palm-frame {
+    width: calc(100% - 14px);
+    max-width: 240px; /* 모바일에서 버튼이 너무 아래로 밀리지 않게 */
+    margin: 6px auto;
+  }
+  .palm-vertical {
+    display: none;
+  }
+  .palm-choice-row {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: 6px;
+  }
+  .palm-hero {
+    padding-right: 0;
+  }
+  .palm-type-symbol {
+    position: static;
+    width: 76px;
+    height: 76px;
+    margin: 4px 0 18px 4px;
+    font-size: 36px;
+  }
+  .palm-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .palm-line-card {
+    grid-template-columns: 1fr;
+  }
+  .palm-line-card h4 {
+    grid-row: auto;
+  }
+  .palm-line-card > :not(h4) {
+    grid-column: 1;
+  }
+  .palm-finger-grid {
+    grid-template-columns: 1fr;
+  }
+  .palm-finger-grid > div,
+  .palm-finger-grid > div + div {
+    padding: 20px 0;
+  }
+  .palm-finger-grid > div + div {
+    border-left: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .palm-atlas-grid,
+  .palm-atlas-grid--four {
+    grid-template-columns: 1fr;
+  }
+  .palm-atlas-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* 움직임을 줄이도록 설정한 사용자 */
@@ -978,8 +1202,9 @@ a.btn.palm-btn-sub {
   .palm-step,
   .palm-result,
   .palm-guide-line,
-  .palm-sparkle,
-  .palm-scan-beam {
+  .palm-scan-beam,
+  .palm-type-symbol,
+  .is-now .palm-check {
     animation: none;
   }
   .palm-guide-line {
@@ -994,8 +1219,8 @@ a.btn.palm-btn-sub {
   width: 52px;
   height: 52px;
   margin-right: 6px;
-  border: 1px solid var(--color-gold);
-  border-radius: 50%;
+  border: 2px solid var(--color-gold);
+  color: var(--color-gold);
   font-size: 26px;
   vertical-align: middle;
 }
@@ -1059,8 +1284,7 @@ a.btn.palm-btn-sub {
   place-items: center;
   height: 300px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
-  border-radius: 18px;
+  border: 1px solid var(--color-line);
   background: var(--color-card);
   line-height: 0;
 }

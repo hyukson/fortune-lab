@@ -61,7 +61,7 @@ function ResultCard({ reading, topic }: { reading: CardReading; topic: TarotRead
         <p>{reading.text}</p>
         {reading.action && (
           <div className="tarot-result-action">
-            <strong>💡 {ACTION_TITLE[topic]}</strong>
+            <strong>{ACTION_TITLE[topic]}</strong>
             <p>{reading.action}</p>
           </div>
         )}

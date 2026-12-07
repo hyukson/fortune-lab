@@ -67,14 +67,13 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
       <section id="palm-result" className="palm-result">
         <header className="palm-hero">
           <p className="palm-kicker">
-            {SIDE_LABEL[choice.side]} · {frame.title}
+            손금 감정서 · {SIDE_LABEL[choice.side]} · {frame.title}
           </p>
-          <h2 className="palm-type">
-            <span className="palm-type-symbol" aria-hidden="true">
-              {handInfo.symbol}
-            </span>
-            {handInfo.name}
-          </h2>
+          <h2 className="palm-type">{handInfo.name}</h2>
+          {/* 손 모양 한자를 붉은 네모 도장처럼 */}
+          <span className="palm-type-symbol" aria-hidden="true">
+            {handInfo.symbol}
+          </span>
           <p className="palm-type-sub">{lineTitle}</p>
           <p className="palm-type-best">
             {SCORE_INFO[best.key].name}이 가장 돋보이는 손이에요
@@ -101,11 +100,13 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
           </div>
 
           <div className="palm-card">
-            <h3 className="palm-card-title">운세 지표</h3>
+            <h3 className="palm-card-title">
+              운세 지표 <em>다섯 가지</em>
+            </h3>
             <RadarChart scores={scores} />
             <ul className="palm-scores">
               {scores.map((s) => (
-                <li key={s.key}>
+                <li key={s.key} className={s.key === best.key ? 'is-best' : ''}>
                   <span className="palm-score-name">{SCORE_INFO[s.key].name}</span>
                   <span className="palm-score-bar">
                     <span style={{ width: `${s.value}%` }} />
@@ -119,7 +120,9 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
         </div>
 
         <div className="palm-card">
-          <h3 className="palm-card-title">손 모양 유형</h3>
+          <h3 className="palm-card-title">
+            손 모양 유형 <em>손바닥과 손가락의 길이로</em>
+          </h3>
           <div className="palm-handtype">
             <span className="palm-handtype-symbol" aria-hidden="true">
               {handInfo.symbol}
@@ -155,7 +158,9 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
         </div>
 
         <div className="palm-card">
-          <h3 className="palm-card-title">3대 손금</h3>
+          <h3 className="palm-card-title">
+            3대 손금 <em>생명선 · 두뇌선 · 감정선</em>
+          </h3>
           <div className="palm-lines">
             {lines.map((line) => (
               <article key={line.key} className="palm-line-card">
@@ -184,7 +189,9 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
         </div>
 
         <div className="palm-card">
-          <h3 className="palm-card-title">손가락 비율</h3>
+          <h3 className="palm-card-title">
+            손가락 비율 <em>검지와 약지 · 엄지</em>
+          </h3>
           <div className="palm-finger-grid">
             <div>
               <h4>{INDEX_RING_INFO[handCats.indexRing].name}</h4>
@@ -212,7 +219,9 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
         </div>
 
         <div className="palm-card">
-          <h3 className="palm-card-title">손금 유형 도감</h3>
+          <h3 className="palm-card-title">
+            손금 유형 도감 <em>내 유형은 붉은 선으로</em>
+          </h3>
           <TypeAtlas hand={handCats} lines={lineCats} />
         </div>
 
@@ -270,13 +279,13 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
       </section>
 
       <div className="palm-actions palm-actions--center">
+        <DownloadButton targetId="palm-result" card={<PalmShareCard result={result} choice={choice} />} />
         <button className="btn palm-btn-sub" onClick={onRetry}>
           다시 하기
         </button>
-        <DownloadButton targetId="palm-result" card={<PalmShareCard result={result} choice={choice} />} />
         {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 */}
         <Link to="/" className="btn palm-btn-sub" onClick={() => window.scrollTo(0, 0)}>
-          메인으로
+          메인으로 가기
         </Link>
       </div>
     </>

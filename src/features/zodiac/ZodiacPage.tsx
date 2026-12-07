@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from '../../components/PageLayout';
 import { saveFortuneResult } from '../chatbot/resultStore';
@@ -32,8 +32,6 @@ const AREAS: { key: keyof Scores; label: string; icon: string }[] = [
   { key: 'health', label: '건강운', icon: '✚' },
 ];
 
-/** 1~5점 → ★★★☆☆ */
-const stars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - score);
 
 /** 순위 변동 배지: ▲3 / ▼2 / — */
 function ChangeBadge({ change, long = false }: { change: number; long?: boolean }) {
@@ -44,6 +42,8 @@ function ChangeBadge({ change, long = false }: { change: number; long?: boolean 
 
 /** 결과 내용: 화면의 결과 영역과 저장용 카드가 같이 사용 */
 function ResultBody({ fortune }: { fortune: Fortune }) {
+  // 분야별 운세 중 점수가 가장 높은 분야 하나 (그 분야만 빨간 막대, 같으면 앞쪽)
+  const bestKey = AREAS.reduce((best, { key }) => (fortune.scores[key] > fortune.scores[best] ? key : best), AREAS[0].key);
   return (
     <>
       <p className="zodiac-eyebrow">Today's Horoscope</p>
@@ -68,25 +68,31 @@ function ResultBody({ fortune }: { fortune: Fortune }) {
       <h2 className="zodiac-headline">“{fortune.headline}”</h2>
       <p className="zodiac-message">{fortune.message}</p>
 
-      <h3 className="zodiac-subtitle"><span>Fortune</span> 분야별 운세</h3>
+      <h3 className="zodiac-subtitle">분야별 운세 <em>다섯 칸 기준</em></h3>
       <ul className="zodiac-areas">
         {AREAS.map(({ key, label, icon }) => (
-          <li key={key} className="zodiac-area">
+          <li key={key} className={key === bestKey ? 'zodiac-area is-best' : 'zodiac-area'}>
             <div className="zodiac-area-head">
               <span className="zodiac-area-label"><span aria-hidden="true">{icon}</span> {label}</span>
-              <span className="zodiac-stars" aria-label={`5점 중 ${fortune.scores[key]}점`}>
-                {stars(fortune.scores[key])}
-              </span>
+              {/* 점수 막대: 가는 선 위에 굵은 먹선 (관상 페이지와 같은 모양) */}
+              <i
+                className="zodiac-bar"
+                aria-hidden="true"
+                style={{ '--v': `${fortune.scores[key] * 20}%` } as CSSProperties}
+              />
+              <b className="zodiac-score" aria-label={`5점 중 ${fortune.scores[key]}점`}>
+                {fortune.scores[key]}<small>/5</small>
+              </b>
             </div>
             <p>{fortune.areaMessages[key]}</p>
           </li>
-      ))}
+        ))}
       </ul>
 
-      <h3 className="zodiac-subtitle"><span>Advice</span> 오늘의 조언</h3>
+      <h3 className="zodiac-subtitle">오늘의 조언 <em>하루를 보내는 요령</em></h3>
       <p className="zodiac-advice">{fortune.advice}</p>
 
-      <h3 className="zodiac-subtitle"><span>Lucky</span> 오늘의 행운</h3>
+      <h3 className="zodiac-subtitle">오늘의 행운 <em>곁에 두면 좋은 것</em></h3>
       <div className="zodiac-lucky">
         <div className="zodiac-lucky-item">
           <span>행운의 색</span>

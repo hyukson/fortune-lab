@@ -85,9 +85,9 @@ export type LineKey = 'life' | 'head' | 'heart';
 export const LINE_KEYS: LineKey[] = ['life', 'head', 'heart'];
 
 export const LINE_INFO: Record<LineKey, { name: string; rgb: [number, number, number] }> = {
-  life: { name: '생명선', rgb: [235, 196, 123] },  // --color-gold
-  head: { name: '두뇌선', rgb: [201, 181, 211] },  // --color-sub
-  heart: { name: '감정선', rgb: [247, 238, 223] }, // --color-text
+  life: { name: '생명선', rgb: [196, 55, 42] },    // --color-gold (인주 빨강)
+  head: { name: '두뇌선', rgb: [111, 102, 90] },   // --color-sub
+  heart: { name: '감정선', rgb: [27, 24, 21] },    // --color-text (먹)
 };
 
 // 모델 클래스 이름 → 선 종류 (대소문자·기호가 달라도 찾을 수 있게)

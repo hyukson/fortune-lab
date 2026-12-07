@@ -18,6 +18,7 @@ function today() {
 
 export default function FaceShareCard({ analysis }: Props) {
   const { reading } = analysis;
+  const best = Math.max(...reading.scores.map((s) => s.score)); // 가장 높은 지표만 붉은색
   return (
     <>
       <header>
@@ -44,7 +45,7 @@ export default function FaceShareCard({ analysis }: Props) {
             </h3>
             <ul className="dl-bars">
               {reading.scores.map((s) => (
-                <li key={s.key}>
+                <li key={s.key} className={s.score === best ? 'is-best' : ''}>
                   <span>{s.label}</span>
                   <span className="dl-bar">
                     <span style={{ width: `${s.score}%` }} />

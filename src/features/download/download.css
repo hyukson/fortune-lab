@@ -20,8 +20,10 @@
   flex-direction: column;
   gap: 22px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
-  border-radius: 24px;
+  border: 1px solid var(--color-line);
+  outline: 1px solid var(--color-line); /* 이중 먹선 (한지와 인주 콘셉트) */
+  outline-offset: -8px;
+  border-radius: 0;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font);
@@ -51,15 +53,22 @@
 }
 .dl-title {
   margin: 10px 0 4px;
-  color: var(--color-gold);
+  color: var(--color-text);
   font-family: var(--font-display);
-  font-size: 38px;
-  font-weight: 700;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
   line-height: 1.25;
 }
 .dl-summary {
   margin: 0;
+  font-family: var(--font-serif);
   font-size: 16px;
+}
+/* 머리말 아래 굵은 먹선 (감정서 느낌) */
+.dl-card > header {
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--color-line);
 }
 
 /* ── 소제목: 영문 작은 금색 + 한글 굵게 + 아래 선 ── */
@@ -69,9 +78,10 @@
   gap: 12px;
   margin: 0 0 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-sub) 25%, transparent);
-  font-size: 16px;
-  font-weight: 700;
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 900;
 }
 .dl-label small {
   color: var(--color-gold);
@@ -96,32 +106,38 @@
   gap: 12px;
   font-size: 15px;
 }
+/* 가는 선 위에 굵은 먹색 막대 */
 .dl-bar {
   height: 8px;
-  border-radius: 999px;
-  background: var(--color-card);
-  overflow: hidden;
+  background: linear-gradient(color-mix(in srgb, var(--color-line) 20%, transparent), color-mix(in srgb, var(--color-line) 20%, transparent)) center / 100% 2px no-repeat;
 }
 .dl-bar span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--color-gold);
+  background: var(--color-text);
 }
 .dl-bars b {
-  color: var(--color-gold);
   text-align: right;
+}
+/* 가장 높은 점수 한 줄만 인주 빨강 (li에 is-best) */
+.dl-bars .is-best .dl-bar span {
+  background: var(--color-gold);
+}
+.dl-bars .is-best b {
+  color: var(--color-gold);
 }
 
 /* ── 작은 상자·칩 ── */
+/* 상자: 배경 없이 먹선 테두리 */
 .dl-box {
   padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--color-card);
+  border: 1px solid var(--color-line);
 }
 .dl-box h4 {
   margin: 0 0 4px;
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 900;
 }
 .dl-box p {
   margin: 0;
@@ -143,10 +159,7 @@
   gap: 6px;
 }
 .dl-chips li {
-  padding: 2px 10px;
-  border: 1px solid color-mix(in srgb, var(--color-sub) 50%, transparent);
-  border-radius: 999px;
-  color: var(--color-sub);
+  color: var(--color-gold);
   font-size: 12px;
   /* 이미지로 바꿀 때 글자 폭이 살짝 달라져서 "#" 뒤에서 줄이 바뀌던 문제 → 칩 안에서는 줄바꿈 금지 */
   white-space: nowrap;

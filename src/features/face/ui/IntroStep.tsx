@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { loadLandmarker } from '../core/landmarker';
 import type { Sex } from '../types';
 
-// 첫 화면: 안내 + 성별(선택) + 촬영/업로드 선택
+// 첫 화면: 왼쪽 안내 + 성별(선택) + 촬영/업로드 버튼, 오른쪽 사진 틀(끌어다 놓기)
 type Props = {
   onFile: (file: File) => void;
   onCamera: () => void;
@@ -30,6 +30,53 @@ export default function IntroStep({ onFile, onCamera, sex, onSex, notice }: Prop
 
   return (
     <section className="face-step face-intro">
+      <div className="face-intro-text">
+        <p className="face-kicker">二 · 관상</p>
+        <h2 className="face-headline">얼굴에 담긴 이야기를 읽어드려요</h2>
+        <p className="face-lead">
+          얼굴의 길이와 너비, 눈과 코와 입의 자리를 478개의 특징점으로 재어 전통 관상 풀이로 이어 드립니다.
+        </p>
+
+        <ul className="face-tips">
+          {TIPS.map((tip) => (
+            <li key={tip}>{tip}</li>
+          ))}
+        </ul>
+
+        <fieldset className="face-sex">
+          <legend>성별 (선택)</legend>
+          <div className="face-segment">
+            {SEXES.map((s) => (
+              <label key={s.value} className={sex === s.value ? 'is-on' : ''}>
+                <input type="radio" name="face-sex" value={s.value} checked={sex === s.value} onChange={() => onSex(s.value)} />
+                {s.label}
+              </label>
+            ))}
+          </div>
+          <p className="face-fineprint">얼굴 비율의 평균이 성별마다 달라서, 고르면 같은 성별 기준으로 비교해요.</p>
+        </fieldset>
+
+        {notice && <p className="face-notice" role="status">{notice}</p>}
+
+        <div className="face-actions">
+          <button className="btn" onClick={onCamera}>카메라로 촬영하기</button>
+          <button className="face-btn-ghost" onClick={() => inputRef.current?.click()}>사진 올리기</button>
+        </div>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onFile(file);
+            e.target.value = ''; // 같은 파일을 다시 고를 수 있게
+          }}
+        />
+        <p className="face-fineprint">사진은 서버로 전송되지 않고 내 기기 안에서만 분석돼요.</p>
+      </div>
+
+      <div className="face-frame-wrap">
       <div
         className={`face-frame face-drop${dragging ? ' is-dragging' : ''}`}
         onDragOver={(e) => {
@@ -47,50 +94,8 @@ export default function IntroStep({ onFile, onCamera, sex, onSex, notice }: Prop
         <FaceGuide />
         <p className="face-drop-hint">사진을 여기에 끌어다 놓아도 돼요</p>
       </div>
-
-      <h2 className="face-headline">얼굴에 담긴 이야기를 읽어드려요</h2>
-      <p className="face-sub">
-        478개의 얼굴 특징점을 측정하고,
-        <br />그 비율을 전통 관상 풀이로 이어 드립니다.
-      </p>
-
-      <ul className="face-tips">
-        {TIPS.map((tip) => (
-          <li key={tip}>{tip}</li>
-        ))}
-      </ul>
-
-      <fieldset className="face-sex">
-        <legend>성별 (선택)</legend>
-        <div className="face-segment">
-          {SEXES.map((s) => (
-            <label key={s.value} className={sex === s.value ? 'is-on' : ''}>
-              <input type="radio" name="face-sex" value={s.value} checked={sex === s.value} onChange={() => onSex(s.value)} />
-              {s.label}
-            </label>
-          ))}
-        </div>
-        <p className="face-fineprint">얼굴 비율의 평균이 성별마다 달라서, 고르면 같은 성별 기준으로 비교해요.</p>
-      </fieldset>
-
-      {notice && <p className="face-notice" role="status">{notice}</p>}
-
-      <div className="face-actions">
-        <button className="btn" onClick={onCamera}>카메라로 촬영하기</button>
-        <button className="face-btn-ghost" onClick={() => inputRef.current?.click()}>사진 올리기</button>
+      <span className="face-vertical" aria-hidden="true">얼굴을 선 안에 맞춰 주세요</span>
       </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onFile(file);
-          e.target.value = ''; // 같은 파일을 다시 고를 수 있게
-        }}
-      />
-      <p className="face-fineprint">사진은 서버로 전송되지 않고 내 기기 안에서만 분석돼요.</p>
     </section>
   );
 }
@@ -102,11 +107,6 @@ function FaceGuide() {
       <ellipse className="face-guide-oval" cx="120" cy="150" rx="74" ry="98" />
       <path className="face-guide-line" d="M34 112h172M34 176h172" />
       <path className="face-guide-feature" d="M82 132q14-9 28 0M130 132q14-9 28 0M120 140v32q-8 6-12 2M100 208q20 12 40 0" />
-      <g className="face-guide-stars">
-        <path d="M36 54l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
-        <path d="M204 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
-        <path d="M196 236l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" />
-      </g>
     </svg>
   );
 }
