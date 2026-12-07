@@ -214,3 +214,28 @@ a {
     align-items: baseline;
   }
 }
+
+/* 페이지 이동 효과 (App.tsx의 AppRoutes)
+ * ⚠️ transform을 쓰면 안쪽의 position: fixed(타로 전체화면 등)가 깨져서 투명도만 바꿈 */
+.route-fade {
+  animation: route-fade 0.35s ease-out both;
+}
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* 기능 페이지를 처음 불러오는 동안 */
+.page-loading {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 120px 16px;
+  color: var(--color-sub);
+  font-family: var(--font-serif);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-fade {
+    animation: none;
+  }
+}
