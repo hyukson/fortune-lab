@@ -207,31 +207,128 @@
     display: none;
   }
 }
+/* 관상도 그림 (ui/IntroStep.tsx의 FaceGuide) — 선이 붓으로 그리듯 차례로 나타남 */
 .face-guide-art {
-  width: 78%;
+  width: 92%;
+  overflow: visible;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.face-guide-oval {
-  stroke: var(--color-gold);
-  stroke-width: 1.4;
-  stroke-dasharray: 4 6;
-  animation: face-dash 14s linear infinite;
-}
-.face-guide-line {
+/* 삼정 구분선: 옅은 점선 */
+.face-guide-grid path {
   stroke: var(--color-sub);
-  stroke-width: 1;
-  stroke-dasharray: 3 5;
-  opacity: 0.6;
+  stroke-width: 0.8;
+  stroke-dasharray: 2 4;
+  opacity: 0;
+  animation: face-guide-fade 0.8s 0.2s ease-out forwards;
 }
+.face-guide-grid .face-guide-bracket {
+  stroke: var(--color-gold);
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+.face-guide-zones text,
+.face-guide-points text {
+  fill: var(--color-gold);
+  stroke: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11px;
+}
+.face-guide-zones text {
+  font-size: 11px;
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+  opacity: 0;
+  animation: face-guide-fade 0.6s 1.2s ease-out forwards;
+}
+/* 얼굴 선: 길이를 1로 맞춰 두고(pathLength) 0 → 1까지 그려지게 */
+.face-guide-contour,
 .face-guide-feature {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: face-guide-draw 1.2s ease-in-out forwards;
+}
+.face-guide-contour {
   stroke: var(--color-text);
   stroke-width: 1.4;
 }
-@keyframes face-dash {
+.face-guide-feature {
+  stroke: var(--color-text);
+  stroke-width: 1.3;
+  animation-duration: 0.8s;
+  animation-delay: 0.8s;
+}
+.face-guide-feature.f2 {
+  animation-delay: 1s;
+}
+.face-guide-feature.f3 {
+  animation-delay: 1.2s;
+}
+/* 귀 · 목: 옅은 선 */
+.face-guide-soft {
+  stroke: var(--color-text);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.5;
+  animation: face-guide-draw 1s 0.6s ease-in-out forwards;
+}
+/* 아래 눈꺼풀 · 콧대 · 윗입술: 가늘고 옅게 */
+.face-guide-feature.lower {
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+/* 눈썹: 먹으로 칠한 면 */
+.face-guide-brow {
+  fill: var(--color-text);
+  stroke: none;
+  opacity: 0;
+  animation: face-guide-fade 0.8s 1s ease-out forwards;
+  --face-guide-to: 0.72;
+}
+/* 입술: 인주색으로 아주 옅게 */
+.face-guide-lips {
+  fill: var(--color-gold);
+  stroke: none;
+  opacity: 0;
+  animation: face-guide-fade 0.8s 1.4s ease-out forwards;
+  --face-guide-to: 0.22;
+}
+/* 눈동자: 눈이 다 그려진 뒤 나타남 */
+.face-guide-iris .face-guide-glint {
+  fill: var(--color-bg);
+}
+.face-guide-iris circle {
+  fill: var(--color-text);
+  stroke: none;
+  opacity: 0;
+  animation: face-guide-fade 0.4s 1.5s ease-out forwards;
+}
+/* 주요 자리: 붉은 점이 톡톡 찍히고, 이름까지 가는 가는 선 */
+.face-guide-points g {
+  opacity: 0;
+  animation: face-guide-fade 0.4s ease-out forwards;
+}
+.face-guide-points circle {
+  fill: var(--color-gold);
+  stroke: var(--color-bg);
+  stroke-width: 1.2;
+}
+.face-guide-leader {
+  stroke: var(--color-gold);
+  stroke-width: 0.7;
+  opacity: 0.7;
+}
+@keyframes face-guide-draw {
   to {
-    stroke-dashoffset: -240;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes face-guide-fade {
+  to {
+    opacity: var(--face-guide-to, 1);
   }
 }
 
@@ -703,8 +800,31 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 동작 줄이기: 그림은 처음부터 다 그려진 상태로 */
+  .face-guide-grid path,
+  .face-guide-zones text,
+  .face-guide-contour,
+  .face-guide-soft,
+  .face-guide-brow,
+  .face-guide-lips,
+  .face-guide-feature,
+  .face-guide-iris circle,
+  .face-guide-points g {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  .face-guide-soft,
+  .face-guide-feature.lower {
+    opacity: 0.55;
+  }
+  .face-guide-brow {
+    opacity: 0.72;
+  }
+  .face-guide-lips {
+    opacity: 0.22;
+  }
   .face-step,
-  .face-guide-oval,
   .face-stamp,
   .face-sweep {
     animation: none;

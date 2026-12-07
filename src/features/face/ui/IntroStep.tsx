@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadLandmarker } from '../core/landmarker';
+import { FACE_ART, FACE_LEVELS, FACE_SPOTS } from '../content/faceArt';
 import type { Sex } from '../types';
 
 // 첫 화면: 왼쪽 안내 + 성별(선택) + 촬영/업로드 버튼, 오른쪽 사진 틀(끌어다 놓기)
@@ -100,13 +101,80 @@ export default function IntroStep({ onFile, onCamera, sex, onSex, notice }: Prop
   );
 }
 
-// 얼굴 가이드 그림 (삼정 구분선이 있는 얼굴 윤곽)
+// 얼굴 가이드 그림: 옛 관상책의 "관상도"처럼
+//  - 사진 여러 장의 얼굴 특징점을 평균 낸 "평균 얼굴"을 매끈한 먹선으로 (content/faceArt.ts)
+//  - 삼정(상정·중정·하정) 구분선과 오른쪽 이름표
+//  - 관상에서 보는 주요 자리(인당·산근·관골·준두·인중·지각)에 붉은 점과 이름
+//  - 처음 보일 때 선이 붓으로 그리듯 차례로 그려짐 (face.css의 .face-guide-*)
+const { indang, sangeun, gwangolL, gwangolR, jundu, injung, jigak } = FACE_SPOTS;
+const POINTS: { x: number; y: number; name?: string }[] = [
+  { ...indang, name: '인당' },
+  sangeun,
+  { ...gwangolL, name: '관골' },
+  gwangolR,
+  { ...jundu, name: '준두' },
+  injung,
+  { ...jigak, name: '지각' },
+];
+const { hairline, brow, noseBase, chin } = FACE_LEVELS;
+const ZONES = [
+  { name: '상정', from: hairline, to: brow },
+  { name: '중정', from: brow, to: noseBase },
+  { name: '하정', from: noseBase, to: chin },
+];
+
 function FaceGuide() {
   return (
-    <svg className="face-guide-art" viewBox="0 0 240 300" aria-hidden="true">
-      <ellipse className="face-guide-oval" cx="120" cy="150" rx="74" ry="98" />
-      <path className="face-guide-line" d="M34 112h172M34 176h172" />
-      <path className="face-guide-feature" d="M82 132q14-9 28 0M130 132q14-9 28 0M120 140v32q-8 6-12 2M100 208q20 12 40 0" />
+    <svg className="face-guide-art" viewBox="0 0 270 310" aria-hidden="true">
+      {/* 삼정 구분선 + 오른쪽 괄호와 이름표 */}
+      <g className="face-guide-grid">
+        <path d={[hairline, brow, noseBase, chin].map((y) => `M14 ${y}H236`).join('')} />
+        <path className="face-guide-bracket" d={ZONES.map((z) => `M240 ${z.from + 2}V${z.to - 2}`).join('')} />
+      </g>
+      <g className="face-guide-zones">
+        {ZONES.map((z) => (
+          <text key={z.name} x="257" y={(z.from + z.to) / 2 - 13}>
+            {z.name}
+          </text>
+        ))}
+      </g>
+
+      {/* 평균 얼굴: 윤곽 · 귀 · 목 → 눈썹 · 눈 → 코 → 입 순서로 그려짐 */}
+      <path className="face-guide-soft" pathLength={1} d={FACE_ART.ears + FACE_ART.neck} />
+      <path className="face-guide-contour" pathLength={1} d={FACE_ART.head} />
+      <path className="face-guide-brow" d={FACE_ART.brows} />
+      <path className="face-guide-feature" pathLength={1} d={FACE_ART.lidsUpper} />
+      <path className="face-guide-feature lower" pathLength={1} d={FACE_ART.lidsLower} />
+      <g className="face-guide-iris">
+        {FACE_ART.irises.map((c, i) => (
+          <g key={i}>
+            <circle cx={c.x} cy={c.y} r={c.r} />
+            <circle className="face-guide-glint" cx={c.x + c.r * 0.35} cy={c.y - c.r * 0.35} r={c.r * 0.28} />
+          </g>
+        ))}
+      </g>
+      <path className="face-guide-feature f2 lower" pathLength={1} d={FACE_ART.bridge} />
+      <path className="face-guide-feature f2" pathLength={1} d={FACE_ART.nose} />
+      <path className="face-guide-lips" d={FACE_ART.lips} />
+      <path className="face-guide-feature f3" pathLength={1} d={FACE_ART.lipLine} />
+      <path className="face-guide-feature f3 lower" pathLength={1} d={FACE_ART.lipTop} />
+
+      {/* 주요 자리: 붉은 점 + 왼쪽 이름 */}
+      <g className="face-guide-points">
+        {POINTS.map((pt, i) => (
+          <g key={i} style={{ animationDelay: `${1.7 + i * 0.12}s` }}>
+            <circle cx={pt.x} cy={pt.y} r="2.8" />
+            {pt.name && (
+              <>
+                <path className="face-guide-leader" d={`M${pt.x - 5} ${pt.y}H28`} />
+                <text x={26} y={pt.y + 4} textAnchor="end">
+                  {pt.name}
+                </text>
+              </>
+            )}
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
