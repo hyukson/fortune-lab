@@ -85,6 +85,7 @@ export default function TarotPage() {
   const [view, setView] = useState<'select' | 'ritual' | 'result'>('select');
   const [topic, setTopic] = useState<Topic>(session?.topic ?? 'love');
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [askRestart, setAskRestart] = useState(false); // "다시 섞을까요?" 확인 상자를 띄웠는지
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.has('preview'); // #/tarot?preview=1 이면 카드 디자인 미리보기
 
@@ -170,11 +171,15 @@ export default function TarotPage() {
     window.scrollTo(0, 0);
   }
 
-  /** 같은 주제로 처음부터 다시 섞기 */
+  /**
+   * 같은 주제로 처음부터 다시 섞기 (확인 상자에서 "다시 섞기"를 눌렀을 때)
+   * 브라우저 기본 확인 창(window.confirm)은 뜨는 순간 전체화면이 풀려서,
+   * 카드 화면 안에 직접 만든 확인 상자를 씁니다.
+   * [AI 도움: Claude]
+   */
   function restart() {
-    if (!session) return;
-    if (!window.confirm('지금 리딩을 지우고 처음부터 다시 섞을까요?')) return;
-    startNew(session.topic, session.question);
+    setAskRestart(false);
+    if (session) startNew(session.topic, session.question);
   }
 
   /** 저장된 리딩 지우기 */
@@ -226,7 +231,7 @@ export default function TarotPage() {
                 해석 보기
               </button>
             )}
-            <button type="button" className="tarot-ghost-btn" onClick={restart}>
+            <button type="button" className="tarot-ghost-btn" onClick={() => setAskRestart(true)}>
               다시 섞기
             </button>
             {document.fullscreenEnabled && (
@@ -240,6 +245,29 @@ export default function TarotPage() {
             )}
           </div>
         </div>
+
+        {/* "다시 섞기" 확인 상자 (화면 안에 그려서 전체화면이 유지됨) */}
+        {askRestart && (
+          <div className="tarot-confirm-backdrop" onClick={() => setAskRestart(false)}>
+            <div
+              className="tarot-confirm"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="tarot-confirm-title"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p id="tarot-confirm-title">지금 리딩을 지우고 처음부터 다시 섞을까요?</p>
+              <div className="tarot-confirm-actions">
+                <button type="button" className="tarot-ghost-btn" onClick={() => setAskRestart(false)} autoFocus>
+                  취소
+                </button>
+                <button type="button" className="btn" onClick={restart}>
+                  다시 섞기
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
