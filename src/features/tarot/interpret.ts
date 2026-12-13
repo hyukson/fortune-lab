@@ -6,7 +6,7 @@
 //   ② 이야기 잇기: 과거 → 현재 → 미래 문장 앞에 "연결 말"을 붙임.
 //      연결 말은 앞 카드와 지금 카드의 방향(정/역) 조합으로 정해짐 (예: 정→역이면 "하지만")
 //   ③ 행동 제안: 미래 카드의 주제별 행동 문장 (칸 제목도 주제별: ACTION_TITLE)
-//   ④ 종합 한 줄: 세 카드 키워드로 "~에서 출발해 ~을 지나 ~로 나아가는 흐름"을 만들고,
+//   ④ 종합 한 줄: 세 카드의 "주제별 짧은 말"(summaryWords.ts)로 "~에서 출발해 ~을 지나 ~로 나아가는 흐름"을 만들고,
 //      카드 구성(역방향 수·메이저 수·슈트)에 따라 설명을 덧붙임
 //   → 같은 카드·같은 방향·같은 주제면 항상 같은 결과가 나옵니다.
 //
@@ -19,6 +19,7 @@ import { CAREER } from './readingCareer';
 import { LOVE } from './readingLove';
 import { MONEY } from './readingMoney';
 import { POSITION_LABELS, TOPIC_LABELS, type TarotSession, type Topic } from './storage';
+import { SUMMARY_WORDS } from './summaryWords';
 
 /** 주제별 해석 한 줄: [정방향 의미, 정방향 행동 제안, 역방향 의미, 역방향 행동 제안] */
 export type TopicLine = [upMeaning: string, upAction: string, revMeaning: string, revAction: string];
@@ -134,15 +135,18 @@ function finalConsonant(word: string): number {
 
 /**
  * 세 카드를 모두 반영한 종합 한 줄 + 덧붙임 설명을 만드는 함수
- * - 한 줄: "{주제}는 {과거 키워드}에서 출발해 {현재 키워드}를 지나, {미래 키워드}로 나아가는 흐름이에요."
+ * - 한 줄: "{주제}는 {과거 말}에서 출발해 {현재 말}을 지나, {미래 말}로 나아가는 흐름이에요." (말은 주제별, summaryWords.ts)
  * - 설명(최대 2개): 메이저 2장 이상 / 같은 슈트 2장 이상 / 역방향 개수 / 미래 카드 방향 순으로 골라 붙임
  * [AI 도움: Claude] 규칙 설계·작성
  */
 function buildSummary(topic: Topic, ids: number[], reversed: boolean[], sides: MeaningSide[]) {
-  // 세 카드의 첫 키워드. 앞에서 이미 쓴 단어와 겹치면 그 카드의 다음 키워드를 씀 (예: "성공 … 성공" 방지)
+  // 세 카드의 "주제별 짧은 말" (summaryWords.ts). 예: 소드 3 정방향 → 금전 "돈 문제로 받은 상처"
+  // 앞에서 이미 쓴 말과 겹치면(예: "무너진 균형 … 무너진 균형") 그 카드의 기본 키워드 중 안 쓴 것으로 바꿈
   const used: string[] = [];
-  const [past, now, future] = sides.map((s) => {
-    const word = s.keywords.find((k) => !used.includes(k)) ?? s.keywords[0];
+  const [past, now, future] = ids.map((id, k) => {
+    const [up, rev] = SUMMARY_WORDS[topic][id];
+    const own = reversed[k] ? rev : up;
+    const word = !used.includes(own) ? own : (sides[k].keywords.find((w) => !used.includes(w)) ?? own);
     used.push(word);
     return word;
   });
