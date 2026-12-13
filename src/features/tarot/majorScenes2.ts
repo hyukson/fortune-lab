@@ -11,7 +11,7 @@ import {
   goldLine, goldShape, lineW, withGlow, type Pt,
 } from './artParts';
 import { drawCrescent } from './celestial';
-import { MOON, MOON_GLOW, PALETTE, STAR, STAR_LIGHT, SUN_CORE, SUN_ORANGE, mix } from './palette';
+import { MOON, MOON_GLOW, PALETTE, STAR, STAR_LIGHT, SUN_CORE, SUN_ORANGE, mix, type RGB } from './palette';
 import { drawCrown, drawStar, drawSuitSymbol } from './symbols';
 
 /** 비율 → px 변환 도우미 (X: 너비 기준, Y: 높이 기준) */
@@ -184,46 +184,193 @@ export function drawTemperance(p: p5, w: number, h: number) {
 /**
  * XV. 악마: 박쥐 날개와 뿔을 단 존재가 받침대 위에 서서 거꾸로 된 별을 이고 횃불을 아래로 듦,
  * 받침대에 사슬로 묶인 작은 두 사람 (집착, 속박)
+ *   색: 뒤의 불길한 붉은 기운과 떠오르는 불씨, 검붉은 박쥐 날개·몸·염소 뿔, 그림자 진 얼굴에 붉게 빛나는 눈,
+ *   원 안의 붉은 거꾸로 된 별, 달아오른 받침대, 주황빛 횃불, 쇠빛 사슬, 묶인 사람들의 꼬리(불꽃·포도)
  * [AI 도움: Claude]
  */
 export function drawDevil(p: p5, w: number, h: number) {
   const [X, Y] = scaler(w, h);
+  // 뒤쪽의 불길한 붉은 기운: 겹친 원 + 아래에서 피어오르는 붉은 빛
+  p.noStroke();
+  for (const [r, a] of [
+    [0.75, 18],
+    [0.55, 26],
+    [0.36, 34],
+  ]) {
+    p.fill(...PALETTE.accent, a);
+    p.circle(0, Y(-0.1), X(r));
+  }
+  p.fill(...PALETTE.accent, 30);
+  p.ellipse(0, Y(0.2), X(0.8), Y(0.16));
+  // 위로 떠오르는 불씨 (주황·빨강 작은 점)
+  p.noStroke();
+  for (const [ex, ey, er, orange] of [
+    [-0.3, 0.05, 0.012, 1],
+    [-0.25, -0.08, 0.008, 0],
+    [-0.33, -0.2, 0.01, 1],
+    [0.31, -0.06, 0.011, 0],
+    [0.27, -0.22, 0.008, 1],
+    [0.34, 0.08, 0.009, 1],
+    [-0.12, 0.2, 0.007, 0],
+    [0.14, 0.21, 0.008, 1],
+  ] as const) {
+    p.fill(...(orange ? SUN_ORANGE : PALETTE.accent), 70);
+    p.circle(X(ex), Y(ey), X(er * 2.6));
+    p.fill(...(orange ? SUN_ORANGE : PALETTE.accent), 230);
+    p.circle(X(ex), Y(ey), X(er));
+  }
   drawGround(p, w, h, Y(0.23));
-  drawWings(p, w, 0, Y(-0.12), X(0.5), TONE.dark);
-  // 받침대
+  drawBatWings(p, w, h, mix(PALETTE.accent, PALETTE.bg, 0.55)); // 검붉은 박쥐 날개
+  // 받침대: 어두운 돌 + 붉게 달아오른 윗면 + 사슬 고리
   p.rectMode(p.CORNER);
-  goldShape(p, w, TONE.dark);
+  goldShape(p, w, mix(PALETTE.bg, PALETTE.accent, 0.12));
   p.rect(X(-0.09), Y(0.07), X(0.18), Y(0.1));
+  withGlow(p, PALETTE.accent, w * 0.03, () => {
+    p.stroke(...PALETTE.accent);
+    p.strokeWeight(lineW(w) * 1.3);
+    p.line(X(-0.085), Y(0.075), X(0.085), Y(0.075));
+  });
+  p.noFill();
+  p.stroke(...mix(MOON_GLOW, PALETTE.sub, 0.5));
+  p.strokeWeight(lineW(w) * 0.9);
+  p.circle(X(-0.07), Y(0.1), X(0.02));
+  p.circle(X(0.07), Y(0.1), X(0.02));
 
   const raisedHand: Pt = [X(-0.12), Y(-0.17)];
   const torchHand: Pt = [X(0.12), Y(-0.02)];
-  drawFigure(p, w, h, 0, Y(-0.15), 0.8, [raisedHand, torchHand], { cloak: TONE.dark, tunic: TONE.stone, band: false });
-  // 뿔
-  goldShape(p, w, G);
-  p.triangle(X(-0.035), Y(-0.17), X(-0.015), Y(-0.17), X(-0.05), Y(-0.21));
-  p.triangle(X(0.035), Y(-0.17), X(0.015), Y(-0.17), X(0.05), Y(-0.21));
-  // 거꾸로 된 별 (선만)
-  goldLine(p, w, 1.2);
-  drawStarShape(p, 0, Y(-0.26), X(0.045), X(0.018), 5, Math.PI);
-  // 아래로 향한 횃불
+  // 몸: 검붉은 겉옷 + 더 어두운 안쪽 옷
+  drawFigure(p, w, h, 0, Y(-0.15), 0.8, [raisedHand, torchHand], {
+    cloak: mix(PALETTE.accent, PALETTE.bg, 0.72),
+    tunic: mix(PALETTE.accent, PALETTE.bg, 0.45),
+    band: false,
+  });
+  // 얼굴: 그림자 진 어두운 얼굴 + 뾰족한 턱수염
+  p.noStroke();
+  p.fill(...mix(PALETTE.bg, PALETTE.accent, 0.25));
+  p.ellipse(0, Y(-0.145), X(0.064), X(0.078));
+  p.triangle(X(-0.018), Y(-0.13), X(0.018), Y(-0.13), 0, Y(-0.105));
+  // 휘어진 염소 뿔 (검붉은색, 바깥으로 휘었다가 위로)
+  goldShape(p, w, mix(PALETTE.accent, PALETTE.bg, 0.3));
+  for (const s of [-1, 1]) {
+    p.beginShape();
+    p.vertex(X(s * 0.012), Y(-0.165));
+    p.bezierVertex(X(s * 0.05), Y(-0.18), X(s * 0.075), Y(-0.19), X(s * 0.065), Y(-0.225));
+    p.bezierVertex(X(s * 0.058), Y(-0.2), X(s * 0.04), Y(-0.19), X(s * 0.024), Y(-0.17));
+    p.endShape(p.CLOSE);
+  }
+  // 붉게 빛나는 두 눈
+  withGlow(p, PALETTE.accent, w * 0.03, () => {
+    p.noStroke();
+    p.fill(...PALETTE.accent);
+    p.circle(X(-0.014), Y(-0.15), X(0.012));
+    p.circle(X(0.014), Y(-0.15), X(0.012));
+    p.fill(...SUN_CORE);
+    p.circle(X(-0.014), Y(-0.15), X(0.004));
+    p.circle(X(0.014), Y(-0.15), X(0.004));
+  });
+  // 원 안의 거꾸로 된 별 (붉게 빛나는 선)
+  withGlow(p, PALETTE.accent, w * 0.05, () => {
+    p.noFill();
+    p.stroke(...PALETTE.accent);
+    p.strokeWeight(lineW(w) * 1.2);
+    p.circle(0, Y(-0.265), X(0.11));
+    p.strokeWeight(lineW(w) * 1.4);
+    drawStarShape(p, 0, Y(-0.265), X(0.05), X(0.02), 5, Math.PI);
+  });
+  // 아래로 향한 횃불 (불꽃 주변 주황빛 번짐)
   p.stroke(...G);
   p.strokeWeight(lineW(w) * 1.6);
   p.line(torchHand[0], torchHand[1], X(0.2), Y(0.06));
-  drawFlame(p, X(0.205), Y(0.075), X(0.03));
+  p.noStroke();
+  p.fill(...SUN_ORANGE, 50);
+  p.circle(X(0.205), Y(0.07), X(0.1));
+  withGlow(p, SUN_ORANGE, w * 0.05, () => drawFlame(p, X(0.205), Y(0.075), X(0.03)));
 
-  // 사슬로 묶인 두 사람 + 작은 뿔
+  // 사슬로 묶인 두 사람 + 작은 뿔 + 꼬리 (왼쪽: 끝이 불꽃인 꼬리, 오른쪽: 끝이 포도송이인 꼬리)
   for (const sx of [-0.2, 0.2]) {
-    drawFigure(p, w, h, X(sx), Y(0.1), 0.42, [[X(sx - 0.04), Y(0.18)], [X(sx + 0.04), Y(0.18)]], { band: false });
-    goldShape(p, w, G);
-    p.triangle(X(sx - 0.015), Y(0.09), X(sx - 0.005), Y(0.09), X(sx - 0.02), Y(0.07));
-    p.triangle(X(sx + 0.015), Y(0.09), X(sx + 0.005), Y(0.09), X(sx + 0.02), Y(0.07));
-    // 목에서 받침대 고리까지 사슬 (작은 고리를 줄지어 그림)
+    const side = sx > 0 ? 1 : -1;
+    const tailEnd: Pt = [X(sx + side * 0.1), Y(0.2)];
     p.noFill();
     p.stroke(...G, 200);
+    p.strokeWeight(lineW(w) * 1.1);
+    p.bezier(X(sx + side * 0.03), Y(0.2), X(sx + side * 0.08), Y(0.24), X(sx + side * 0.11), Y(0.23), tailEnd[0], tailEnd[1]);
+    if (side < 0) {
+      withGlow(p, SUN_ORANGE, w * 0.03, () => drawFlame(p, tailEnd[0], tailEnd[1], X(0.016)));
+    } else {
+      p.noStroke();
+      p.fill(...mix(PALETTE.accent, PALETTE.bg, 0.35));
+      for (const [gx, gy] of [
+        [0, 0],
+        [-0.008, -0.009],
+        [0.008, -0.009],
+        [0, -0.017],
+      ]) {
+        p.circle(tailEnd[0] + X(gx), tailEnd[1] + Y(gy), X(0.011));
+      }
+    }
+    drawFigure(p, w, h, X(sx), Y(0.1), 0.42, [[X(sx - 0.04), Y(0.18)], [X(sx + 0.04), Y(0.18)]], {
+      cloak: mix(PALETTE.sub, PALETTE.bg, 0.35), // 기운이 빠진 듯한 잿빛 옷
+      tunic: TONE.light,
+      band: false,
+    });
+    goldShape(p, w, mix(PALETTE.accent, PALETTE.bg, 0.3)); // 작은 뿔: 검붉은색
+    p.triangle(X(sx - 0.015), Y(0.09), X(sx - 0.005), Y(0.09), X(sx - 0.02), Y(0.07));
+    p.triangle(X(sx + 0.015), Y(0.09), X(sx + 0.005), Y(0.09), X(sx + 0.02), Y(0.07));
+    // 목에서 받침대 고리까지 사슬 (작은 고리를 줄지어 그림, 차가운 쇠빛)
+    p.noFill();
+    p.stroke(...mix(MOON_GLOW, PALETTE.sub, 0.5), 220);
     p.strokeWeight(lineW(w) * 0.7);
     for (let t = 0; t <= 1; t += 0.2) {
       p.ellipse(p.lerp(X(sx), X(sx > 0 ? 0.07 : -0.07), t), p.lerp(Y(0.125), Y(0.1), t), X(0.018), X(0.012));
     }
+  }
+}
+
+/**
+ * 박쥐 날개 (악마 카드 전용): 어깨에서 뻗은 손가락뼈 4개 + 뼈 끝 사이가 안쪽으로 오목하게 파인 막
+ * 오목한 막은 두 뼈 끝의 가운데 점을 어깨 쪽으로 당긴 곳을 조절점으로 써서 만듦
+ * [AI 도움: Claude]
+ */
+function drawBatWings(p: p5, w: number, h: number, fill: RGB) {
+  const [X, Y] = scaler(w, h);
+  for (const s of [-1, 1]) {
+    const shoulder: Pt = [X(s * 0.04), Y(-0.11)];
+    const elbow: Pt = [X(s * 0.2), Y(-0.27)];
+    // 손가락뼈 끝 (위 → 아래)
+    const tips: Pt[] = [
+      [X(s * 0.4), Y(-0.29)],
+      [X(s * 0.43), Y(-0.13)],
+      [X(s * 0.36), Y(-0.01)],
+      [X(s * 0.2), Y(0.04)],
+    ];
+    const root: Pt = [X(s * 0.05), Y(-0.02)]; // 막이 몸에 붙는 아래쪽 점
+    // 막: 어깨 → 팔꿈치 → 첫 뼈 끝 → (오목하게) 다음 뼈 끝들 → 몸
+    goldShape(p, w, fill, 235);
+    p.beginShape();
+    p.vertex(...shoulder);
+    p.vertex(...elbow);
+    p.vertex(...tips[0]);
+    const chain: Pt[] = [...tips.slice(1), root];
+    let prev = tips[0];
+    for (const next of chain) {
+      const mx = (prev[0] + next[0]) / 2;
+      const my = (prev[1] + next[1]) / 2;
+      const cx = mx + (elbow[0] - mx) * 0.35;
+      const cy = my + (elbow[1] - my) * 0.35;
+      p.quadraticVertex(cx, cy, next[0], next[1]);
+      prev = next;
+    }
+    p.endShape(p.CLOSE);
+    // 뼈대: 어깨 → 팔꿈치 → 각 뼈 끝 (한지색 가는 선)
+    p.noFill();
+    p.stroke(...G, 170);
+    p.strokeWeight(lineW(w) * 0.9);
+    p.line(shoulder[0], shoulder[1], elbow[0], elbow[1]);
+    for (const t of tips) p.line(elbow[0], elbow[1], t[0], t[1]);
+    // 팔꿈치의 작은 갈고리 발톱
+    p.noStroke();
+    p.fill(...G);
+    p.triangle(elbow[0], elbow[1], elbow[0] + X(s * 0.012), elbow[1] - Y(0.02), elbow[0] + X(s * 0.02), elbow[1] - Y(0.004));
   }
 }
 
@@ -269,13 +416,39 @@ export function drawStarCard(p: p5, w: number, h: number) {
 
 /**
  * XX. 심판: 구름 속 날개 단 천사가 깃발 달린 나팔을 불고, 아래 관에서 사람들이 두 팔을 들고 일어남 (부활, 깨달음)
+ *   천사 뒤 금빛 후광·빛줄기, 빛나는 날개와 금빛 나팔, 구름 아래로 사람들을 비추는 빛
  * [AI 도움: Claude]
  */
 export function drawJudgement(p: p5, w: number, h: number) {
   const [X, Y] = scaler(w, h);
   drawMountains(p, w, h, Y(0.12));
-  // 천사 + 날개 + 구름
-  drawWings(p, w, 0, Y(-0.27), X(0.38));
+  // 천사 뒤의 금빛 후광: 겹친 빛 번짐 + 사방으로 뻗는 빛줄기
+  const ay = Y(-0.28);
+  p.noStroke();
+  for (const [r, a] of [
+    [0.62, 16],
+    [0.44, 26],
+    [0.28, 40],
+  ]) {
+    p.fill(...STAR, a);
+    p.circle(0, ay, X(r));
+  }
+  p.stroke(...STAR, 120);
+  p.strokeWeight(1);
+  for (let i = 0; i < 28; i++) {
+    const a = (i * TAU) / 28;
+    const len = i % 2 === 0 ? 0.3 : 0.24;
+    p.line(Math.cos(a) * X(0.15), ay + Math.sin(a) * X(0.15), Math.cos(a) * X(len), ay + Math.sin(a) * X(len));
+  }
+  // 구름 아래로 내려오는 빛 (관에서 일어나는 사람들 쪽으로 퍼짐)
+  p.noStroke();
+  p.fill(...STAR, 22);
+  p.triangle(X(-0.06), Y(-0.17), X(0.06), Y(-0.17), X(-0.3), Y(0.16));
+  p.triangle(X(-0.06), Y(-0.17), X(0.06), Y(-0.17), X(0.3), Y(0.16));
+  p.fill(...STAR, 18);
+  p.triangle(X(-0.05), Y(-0.17), X(0.05), Y(-0.17), X(0), Y(0.16));
+  // 천사 + 빛나는 날개 + 구름
+  withGlow(p, STAR, w * 0.06, () => drawWings(p, w, 0, Y(-0.27), X(0.38)));
   drawFigure(p, w, h, 0, Y(-0.31), 0.5, [[X(-0.08), Y(-0.26)], [X(0.05), Y(-0.25)]], { cloak: TONE.warm, tunic: TONE.light });
   drawClouds(p, w, h, [
     [-0.25, -0.17, 0.07],
@@ -284,11 +457,11 @@ export function drawJudgement(p: p5, w: number, h: number) {
     [0.13, -0.18, 0.08],
     [0.25, -0.17, 0.07],
   ]);
-  // 나팔 + 십자 깃발
-  goldShape(p, w, G);
+  // 금빛 나팔 + 빛나는 나팔 끝 + 십자 깃발
+  goldShape(p, w, STAR);
   p.quad(X(0.04), Y(-0.255), X(0.2), Y(-0.15), X(0.215), Y(-0.17), X(0.05), Y(-0.265));
-  withGlow(p, PALETTE.goldHover, w * 0.08, () => {
-    goldShape(p, w, PALETTE.goldHover);
+  withGlow(p, STAR, w * 0.08, () => {
+    goldShape(p, w, STAR_LIGHT);
     p.circle(X(0.215), Y(-0.15), X(0.05));
   });
   p.rectMode(p.CORNER);
