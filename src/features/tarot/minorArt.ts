@@ -11,7 +11,7 @@ import type p5 from 'p5';
 import { G, TAU, TONE, drawClouds, drawFigure, drawGround, drawHalo, drawRose, goldShape, lineW, withGlow } from './artParts';
 import { drawSparkle } from './celestial';
 import type { Suit, TarotCard } from './deck';
-import { PALETTE, type RGB } from './palette';
+import { MOON_GLOW, PALETTE, type RGB } from './palette';
 import { drawCrown, drawSuitSymbol } from './symbols';
 
 /** 비율 → px 변환 도우미 (X: 너비 기준, Y: 높이 기준) */
@@ -44,12 +44,12 @@ function drawSuitBackdrop(p: p5, suit: Suit, w: number, h: number) {
       p.ellipse(X(x + 0.012), Y(0.21), X(0.03), X(0.012));
     }
   } else if (suit === 'cups') {
-    // 컵(물·감정): 물결 세 줄
-    goldShape(p, w, PALETTE.sub, 45);
+    // 컵(물·감정): 물결 세 줄 (은빛 푸른 물)
+    goldShape(p, w, MOON_GLOW, 55);
     p.rectMode(p.CORNER);
     p.rect(X(-0.4), Y(0.2), X(0.8), Y(0.1));
     p.noFill();
-    p.stroke(...PALETTE.sub, 170);
+    p.stroke(...MOON_GLOW, 190);
     p.strokeWeight(lineW(w) * 0.8);
     for (const wy of [0.215, 0.235, 0.255]) {
       p.beginShape();
@@ -158,7 +158,8 @@ function drawCourt(p: p5, card: TarotCard, w: number, h: number) {
   const symbolHand: [number, number] = [X(0.14), Y(-0.1)];
   drawFigure(p, w, h, 0, headY, 0.95, [[X(-0.12), Y(0.02)], symbolHand], {
     cloak: SUIT_CLOAK[suit],
-    tunic: rank === 3 ? TONE.light : undefined,
+    // 안쪽 옷: 완드는 겉옷이 이미 붉어서 그대로(여왕만 흰 옷), 나머지 슈트는 붉은 옷 (겉옷 색으로 슈트 구분은 유지)
+    tunic: suit === 'wands' ? (rank === 3 ? TONE.light : undefined) : TONE.warm,
     band: rank === 1,
   });
   if (rank >= 2) drawCrown(p, 0, headY - Y(0.045), X(0.05 + rank * 0.012), rank + 1);

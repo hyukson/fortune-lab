@@ -3,7 +3,7 @@
 // 참고 이미지는 분위기만 보고, 그림은 전부 코드로 새로 그렸음 (이미지 파일 안 씀)
 
 import type p5 from 'p5';
-import { PALETTE, mix, type RGB } from './palette';
+import { MOON, MOON_GLOW, PALETTE, STAR, STAR_LIGHT, mix, type RGB } from './palette';
 
 const TAU = Math.PI * 2;
 
@@ -51,12 +51,13 @@ export function createNebula(p: p5): p5.Image {
  * 옅은 원 두 개로 빛 번짐을 깔고, 가늘고 긴 마름모 두 개를 십자로 겹친 다음 가운데 흰 점
  */
 export function drawSparkle(p: p5, x: number, y: number, s: number, alpha = 255): void {
+  // 별빛 노랑: 바깥 번짐은 금빛(STAR), 빛줄기는 연한 금빛(STAR_LIGHT), 가운데 점은 흰빛
   p.noStroke();
-  p.fill(...PALETTE.gold, alpha * 0.1);
+  p.fill(...STAR, alpha * 0.14);
   p.circle(x, y, s * 2.4);
-  p.fill(...PALETTE.gold, alpha * 0.22);
+  p.fill(...STAR, alpha * 0.28);
   p.circle(x, y, s * 1.1);
-  p.fill(...PALETTE.goldHover, alpha);
+  p.fill(...STAR_LIGHT, alpha);
   p.quad(x - s * 1.6, y, x, y - s * 0.12, x + s * 1.6, y, x, y + s * 0.12); // 가로 빛줄기
   p.quad(x, y - s * 1.6, x + s * 0.12, y, x, y + s * 1.6, x - s * 0.12, y); // 세로 빛줄기
   p.fill(...PALETTE.text, alpha);
@@ -126,7 +127,7 @@ export function drawCrescent(p: p5, x: number, y: number, r: number, glow: boole
   if (glow) {
     p.noStroke();
     for (let k = 3; k >= 1; k--) {
-      p.fill(...PALETTE.gold, 16);
+      p.fill(...MOON_GLOW, 22); // 차가운 달빛 번짐
       p.circle(x, y, r * 2 * (1 + k * 0.45));
     }
   }
@@ -142,7 +143,7 @@ export function drawCrescent(p: p5, x: number, y: number, r: number, glow: boole
   ctx.arc(x, y, r, 0, TAU);
   ctx.moveTo(ox + or, oy);
   ctx.arc(ox, oy, or, 0, TAU);
-  ctx.fillStyle = `rgb(${PALETTE.goldHover.join(',')})`;
+  ctx.fillStyle = `rgb(${MOON.join(',')})`; // 달 몸통: 살짝 푸른 은빛
   ctx.fill('evenodd');
   p.pop(); // clip이랑 색 설정 원래대로
 }

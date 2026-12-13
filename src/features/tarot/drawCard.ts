@@ -10,7 +10,7 @@ import { drawCrescent, drawSparkle } from './celestial';
 import type { TarotCard } from './deck';
 import { drawMajorArt, hasMajorArt } from './majorArt';
 import { drawMinorArt } from './minorArt';
-import { CANVAS_FONT, CANVAS_SERIF, PALETTE, mix, rgba } from './palette';
+import { CANVAS_FONT, CANVAS_SERIF, PALETTE, STAR_LIGHT, mix, rgba } from './palette';
 import { drawStar } from './symbols';
 
 /** 마이너 카드 번호 메달에 표시할 짧은 표기 (1~14) */
@@ -135,7 +135,7 @@ export function drawCardBack(p: p5, w: number, h: number): void {
   // 위아래에 반짝이는 별, 네 모서리에 작은 별 장식
   drawSparkle(p, 0, -h * 0.36, w * 0.045, 230);
   drawSparkle(p, 0, h * 0.36, w * 0.045, 230);
-  p.fill(...PALETTE.gold, 170);
+  p.fill(...STAR_LIGHT, 190); // 모서리 별: 연한 별빛 노랑
   const sx = w * 0.3;
   const sy = h * 0.37;
   const sr = w * 0.035;

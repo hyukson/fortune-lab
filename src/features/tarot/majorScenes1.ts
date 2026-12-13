@@ -11,7 +11,7 @@ import {
   drawKey, goldLine, goldShape, lineW, withGlow, type Pt,
 } from './artParts';
 import { drawCrescent, drawPlanet, drawSparkle } from './celestial';
-import { CANVAS_FONT, CANVAS_SERIF, PALETTE, mix } from './palette';
+import { CANVAS_FONT, CANVAS_SERIF, MOON, MOON_GLOW, PALETTE, STAR, STAR_LIGHT, SUN_CORE, SUN_ORANGE, mix } from './palette';
 import { drawCrown, drawStar, drawSuitSymbol } from './symbols';
 
 /** 비율 → px 변환 도우미 (X: 너비 기준, Y: 높이 기준) */
@@ -27,15 +27,18 @@ export function drawFool(p: p5, w: number, h: number) {
   // 왼쪽 위의 해 (오른쪽 위는 보따리 자리)
   const sunX = X(-0.19);
   const sunY = Y(-0.26);
-  p.stroke(...G, 140);
-  p.strokeWeight(1);
+  p.noStroke();
+  p.fill(...PALETTE.accent, 22); // 해의 바깥 붉은 기운 (옅게)
+  p.circle(sunX, sunY, X(0.19));
+  p.stroke(...SUN_ORANGE, 150); // 빛줄기: 주황
+  p.strokeWeight(1.2);
   for (let i = 0; i < 16; i++) {
     const a = (i * TAU) / 16;
     p.line(sunX + Math.cos(a) * X(0.07), sunY + Math.sin(a) * X(0.07), sunX + Math.cos(a) * X(0.11), sunY + Math.sin(a) * X(0.11));
   }
-  withGlow(p, PALETTE.goldHover, w * 0.1, () => {
+  withGlow(p, SUN_ORANGE, w * 0.1, () => {
     p.noStroke();
-    p.fill(...G);
+    p.fill(...SUN_CORE); // 해 원반: 쨍한 노랑
     p.circle(sunX, sunY, X(0.11));
   });
 
@@ -60,7 +63,7 @@ export function drawFool(p: p5, w: number, h: number) {
   // 인물: 왼손에 장미, 오른손으로 막대를 잡음
   const handRose: Pt = [X(-0.17), Y(-0.03)];
   const handStick: Pt = [X(0.06), Y(-0.08)];
-  drawFigure(p, w, h, X(-0.05), Y(-0.14), 0.9, [handRose, handStick], { tunic: TONE.light });
+  drawFigure(p, w, h, X(-0.05), Y(-0.14), 0.9, [handRose, handStick], { cloak: TONE.warm, tunic: TONE.light });
   drawRose(p, X(-0.19), Y(-0.06), w * 0.022);
 
   drawDog(p, w, X(0.08), Y(0.08), w * 0.1);
@@ -90,7 +93,7 @@ export function drawHighPriestess(p: p5, w: number, h: number) {
   drawPillar(p, w, X(0.27), Y(-0.25), Y(0.27), X(0.09), TONE.light, 'J');
 
   // 인물 (두 손으로 두루마리를 듦)
-  drawFigure(p, w, h, 0, Y(-0.13), 1, [[X(-0.07), Y(0.02)], [X(0.07), Y(0.02)]], { tunic: TONE.light, band: false });
+  drawFigure(p, w, h, 0, Y(-0.13), 1, [[X(-0.07), Y(0.02)], [X(0.07), Y(0.02)]], { cloak: TONE.warm, tunic: TONE.light, band: false });
   // 두루마리
   p.rectMode(p.CENTER);
   goldShape(p, w, PALETTE.text);
@@ -104,15 +107,15 @@ export function drawHighPriestess(p: p5, w: number, h: number) {
   p.line(X(-0.015), Y(-0.06), X(0.015), Y(-0.06));
   // 달의 관: 보름달 + 양옆 초승 뿔
   p.noStroke();
-  p.fill(...G);
+  p.fill(...MOON); // 차가운 은빛 달
   p.circle(0, Y(-0.185), X(0.035));
   p.noFill();
-  p.stroke(...G);
+  p.stroke(...MOON);
   p.strokeWeight(lineW(w) * 1.3);
   p.arc(X(-0.03), Y(-0.185), X(0.035), X(0.045), Math.PI * 0.6, Math.PI * 1.4);
   p.arc(X(0.03), Y(-0.185), X(0.035), X(0.045), -Math.PI * 0.4, Math.PI * 0.4);
   // 발밑 초승달
-  withGlow(p, PALETTE.goldHover, w * 0.06, () => drawCrescent(p, 0, Y(0.2), X(0.055), false));
+  withGlow(p, MOON_GLOW, w * 0.06, () => drawCrescent(p, 0, Y(0.2), X(0.055), false));
 }
 
 /**
@@ -123,13 +126,13 @@ export function drawEmpress(p: p5, w: number, h: number) {
   const [X, Y] = scaler(w, h);
   drawTree(p, w, X(-0.27), Y(0.06), X(0.25));
   drawTree(p, w, X(0.28), Y(0.04), X(0.22));
-  // 등받이 쿠션
+  // 등받이 쿠션 (붉은 옷이 묻히지 않게 돌 색)
   p.rectMode(p.CORNER);
-  goldShape(p, w, TONE.warm);
+  goldShape(p, w, TONE.stone);
   p.rect(X(-0.15), Y(-0.2), X(0.3), Y(0.3), X(0.06), X(0.06), 0, 0);
 
   const scepterHand: Pt = [X(0.12), Y(-0.04)];
-  drawFigure(p, w, h, 0, Y(-0.13), 1, [[X(-0.1), Y(0.03)], scepterHand], { tunic: mix(PALETTE.sub, PALETTE.gold, 0.25), band: false });
+  drawFigure(p, w, h, 0, Y(-0.13), 1, [[X(-0.1), Y(0.03)], scepterHand], { cloak: TONE.warm, tunic: mix(PALETTE.sub, PALETTE.gold, 0.25), band: false });
   // 홀(왕홀): 막대 + 위의 구슬
   p.stroke(...G);
   p.strokeWeight(lineW(w) * 1.5);
@@ -137,7 +140,7 @@ export function drawEmpress(p: p5, w: number, h: number) {
   drawPlanet(p, scepterHand[0] + X(0.02), Y(-0.2), X(0.02), G);
   // 열두 별의 관
   p.noStroke();
-  p.fill(...G);
+  p.fill(...STAR_LIGHT) // 별빛 노랑;
   for (let i = 0; i < 12; i++) {
     const a = Math.PI + (i * Math.PI) / 11;
     drawStar(p, Math.cos(a) * X(0.075), Y(-0.14) + Math.sin(a) * X(0.075), X(0.012), X(0.005), 5);
@@ -247,13 +250,16 @@ export function drawHierophant(p: p5, w: number, h: number) {
 export function drawLovers(p: p5, w: number, h: number) {
   const [X, Y] = scaler(w, h);
   // 천사 뒤의 태양
-  withGlow(p, PALETTE.goldHover, w * 0.1, () => {
+  p.noStroke();
+  p.fill(...PALETTE.accent, 22); // 해의 바깥 붉은 기운 (옅게)
+  p.circle(0, Y(-0.28), X(0.3));
+  withGlow(p, SUN_ORANGE, w * 0.1, () => {
     p.noStroke();
-    p.fill(...G, 230);
+    p.fill(...SUN_CORE, 235); // 해 원반: 쨍한 노랑
     p.circle(0, Y(-0.28), X(0.2));
   });
   drawWings(p, w, 0, Y(-0.22), X(0.4));
-  drawFigure(p, w, h, 0, Y(-0.27), 0.55, [[X(-0.11), Y(-0.24)], [X(0.11), Y(-0.24)]], { tunic: TONE.light });
+  drawFigure(p, w, h, 0, Y(-0.27), 0.55, [[X(-0.11), Y(-0.24)], [X(0.11), Y(-0.24)]], { cloak: TONE.warm, tunic: TONE.light });
   drawClouds(p, w, h, [
     [-0.2, -0.12, 0.07],
     [-0.08, -0.13, 0.08],
@@ -281,8 +287,8 @@ export function drawLovers(p: p5, w: number, h: number) {
   p.endShape();
 
   drawGround(p, w, h, Y(0.2));
-  drawFigure(p, w, h, X(-0.17), Y(0.03), 0.6, [[X(-0.24), Y(0.1)], [X(-0.1), Y(0.06)]], { band: false });
-  drawFigure(p, w, h, X(0.17), Y(0.03), 0.6, [[X(0.1), Y(0.06)], [X(0.24), Y(0.1)]], { tunic: TONE.light, band: false });
+  drawFigure(p, w, h, X(-0.17), Y(0.03), 0.6, [[X(-0.24), Y(0.1)], [X(-0.1), Y(0.06)]], { cloak: TONE.warm, band: false });
+  drawFigure(p, w, h, X(0.17), Y(0.03), 0.6, [[X(0.1), Y(0.06)], [X(0.24), Y(0.1)]], { cloak: TONE.warm, tunic: TONE.light, band: false });
 }
 
 /**
@@ -299,14 +305,14 @@ export function drawChariot(p: p5, w: number, h: number) {
   goldShape(p, w, TONE.leaf);
   p.rect(X(-0.23), Y(-0.29), X(0.46), Y(0.06), X(0.01));
   p.noStroke();
-  p.fill(...G);
+  p.fill(...STAR_LIGHT); // 차양의 별: 별빛 노랑
   for (let i = 0; i < 6; i++) drawStar(p, X(-0.19 + i * 0.076), Y(-0.26), X(0.012), X(0.005), 5);
 
   // 전사 (오른손에 지팡이)
   const wandHand: Pt = [X(0.12), Y(-0.08)];
-  drawFigure(p, w, h, 0, Y(-0.15), 0.85, [[X(-0.11), Y(-0.03)], wandHand], { band: false });
+  drawFigure(p, w, h, 0, Y(-0.15), 0.85, [[X(-0.11), Y(-0.03)], wandHand], { cloak: TONE.warm, band: false });
   p.noStroke();
-  p.fill(...G);
+  p.fill(...STAR_LIGHT);
   drawStar(p, 0, Y(-0.19), X(0.025), X(0.01), 8); // 머리 위 별
   goldLine(p, w, 1.5);
   p.line(wandHand[0], wandHand[1] + Y(0.02), wandHand[0] + X(0.03), Y(-0.2));
@@ -361,7 +367,7 @@ export function drawStrength(p: p5, w: number, h: number) {
   drawMountains(p, w, h, Y(0.08));
   drawGround(p, w, h, Y(0.18));
   // 여인 → 사자 순서로 그려서, 사자의 머리(갈기)가 여인의 손 앞에 보이게 함
-  drawFigure(p, w, h, X(0.13), Y(-0.12), 0.95, [[X(-0.02), Y(0.04)], [X(0.02), Y(0.08)]], { tunic: TONE.light, band: false });
+  drawFigure(p, w, h, X(0.13), Y(-0.12), 0.95, [[X(-0.02), Y(0.04)], [X(0.02), Y(0.08)]], { cloak: TONE.warm, tunic: TONE.light, band: false });
   drawLion(p, w, X(-0.16), Y(0.13), X(0.36));
   // 꽃 화관
   for (const dx of [-0.03, 0, 0.03]) drawRose(p, X(0.13 + dx), Y(-0.15), w * 0.01);
@@ -372,11 +378,50 @@ export function drawStrength(p: p5, w: number, h: number) {
 }
 
 /**
- * IX. 은둔자: 눈 덮인 봉우리 위, 두건을 쓰고 지팡이를 짚은 채 여섯 꼭짓점 별이 든 등불을 든 노인 (성찰, 내면의 빛)
+ * IX. 은둔자: 은빛 초승달이 뜬 밤, 먼 산맥 앞 눈 덮인 봉우리 위에서 두건을 쓰고 지팡이를 짚은 채
+ *   여섯 꼭짓점 별이 든 등불을 든 노인. 등불 빛이 주변과 눈 위로 따뜻하게 퍼짐 (성찰, 내면의 빛)
  * [AI 도움: Claude]
  */
 export function drawHermit(p: p5, w: number, h: number) {
   const [X, Y] = scaler(w, h);
+  // 밤하늘: 왼쪽 위 은빛 초승달 + 흩어진 작은 별 (어두운 밤 → 등불 빛이 더 돋보이게)
+  withGlow(p, MOON_GLOW, w * 0.05, () => drawCrescent(p, X(-0.24), Y(-0.25), X(0.045), true));
+  p.noStroke();
+  for (const [sx, sy, sr] of [
+    [-0.08, -0.29, 0.012],
+    [0.05, -0.24, 0.009],
+    [0.26, -0.28, 0.013],
+    [0.31, -0.17, 0.008],
+    [-0.31, -0.12, 0.008],
+    [-0.16, -0.18, 0.007],
+  ]) {
+    p.fill(...STAR_LIGHT, 210);
+    drawStar(p, X(sx), Y(sy), X(sr), X(sr * 0.4), 4);
+  }
+  // 멀리 보이는 산맥 (어두운 색 + 눈 덮인 꼭대기)
+  goldShape(p, w, TONE.dark, 230);
+  p.beginShape();
+  p.vertex(X(-0.42), Y(0.15));
+  p.vertex(X(-0.3), Y(0.02));
+  p.vertex(X(-0.2), Y(0.09));
+  p.vertex(X(-0.08), Y(-0.02));
+  p.vertex(X(0.06), Y(0.08));
+  p.vertex(X(0.2), Y(-0.01));
+  p.vertex(X(0.32), Y(0.07));
+  p.vertex(X(0.42), Y(0.02));
+  p.vertex(X(0.42), Y(0.2));
+  p.vertex(X(-0.42), Y(0.2));
+  p.endShape(p.CLOSE);
+  p.noStroke();
+  p.fill(...PALETTE.text, 150);
+  for (const [px, py] of [
+    [-0.3, 0.02],
+    [-0.08, -0.02],
+    [0.2, -0.01],
+  ]) {
+    p.triangle(X(px), Y(py), X(px - 0.03), Y(py + 0.03), X(px + 0.03), Y(py + 0.03)); // 눈 덮인 꼭대기
+  }
+
   // 눈 덮인 봉우리
   goldShape(p, w, TONE.stone);
   p.beginShape();
@@ -404,20 +449,40 @@ export function drawHermit(p: p5, w: number, h: number) {
   // 등불: 손에서 늘어진 줄 + 육각 등 + 안의 빛나는 별
   const lx = lampHand[0] + X(0.01);
   const ly = Y(-0.02);
+  // 등불에서 퍼지는 따뜻한 빛: 겹친 원(번짐) + 가는 빛줄기 + 눈 위에 비친 빛
+  p.noStroke();
+  for (const [r, a] of [
+    [0.34, 14],
+    [0.24, 20],
+    [0.15, 30],
+  ]) {
+    p.fill(...STAR, a);
+    p.circle(lx, ly, X(r));
+  }
+  p.stroke(...STAR, 90);
+  p.strokeWeight(1);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * TAU) / 12 + 0.13;
+    p.line(lx + Math.cos(a) * X(0.06), ly + Math.sin(a) * X(0.06), lx + Math.cos(a) * X(0.12), ly + Math.sin(a) * X(0.12));
+  }
+  p.noStroke();
+  p.fill(...STAR, 40);
+  p.ellipse(lx - X(0.02), Y(0.13), X(0.3), Y(0.035)); // 눈 위에 비친 등불 빛
   p.stroke(...G);
   p.strokeWeight(lineW(w));
   p.line(lampHand[0], lampHand[1], lx, ly - X(0.04));
-  withGlow(p, PALETTE.goldHover, w * 0.12, () => {
-    goldShape(p, w, mix(PALETTE.gold, PALETTE.text, 0.4), 120);
+  withGlow(p, STAR, w * 0.12, () => {
+    goldShape(p, w, STAR_LIGHT, 120); // 등불 안의 별빛
     drawStarShape(p, lx, ly, X(0.04), X(0.035), 6);
     p.noStroke();
-    p.fill(...PALETTE.goldHover);
+    p.fill(...STAR_LIGHT);
     drawStar(p, lx, ly, X(0.025), X(0.012), 6);
   });
 }
 
 /**
- * X. 운명의 수레바퀴: 글자(T·A·R·O)가 새겨진 큰 바퀴, 위의 스핑크스와 검, 왼쪽의 뱀, 네 모서리 구름 (순환, 전환점)
+ * X. 운명의 수레바퀴: 금빛 후광 앞의 큰 바퀴(빨간 테두리 고리와 구슬, 금·은·빨강 행성, 빛나는 축, 글자 T·A·R·O),
+ *   위의 스핑크스와 검, 왼쪽의 금빛 뱀, 네 모서리 구름 (순환, 전환점)
  * [AI 도움: Claude]
  */
 export function drawWheel(p: p5, w: number, h: number) {
@@ -438,19 +503,44 @@ export function drawWheel(p: p5, w: number, h: number) {
   // 바퀴
   const cy = Y(-0.04);
   const R = X(0.22);
+  // 바퀴 뒤 금빛 후광: 은은한 번짐 + 긴·짧은 빛줄기
+  p.noStroke();
+  p.fill(...STAR, 22);
+  p.circle(0, cy, R * 2.9);
+  p.stroke(...STAR, 110);
+  p.strokeWeight(1);
+  for (let i = 0; i < 36; i++) {
+    const a = (i * TAU) / 36;
+    const len = i % 2 === 0 ? 1.42 : 1.25;
+    p.line(Math.cos(a) * R * 1.1, cy + Math.sin(a) * R * 1.1, Math.cos(a) * R * len, cy + Math.sin(a) * R * len);
+  }
   goldShape(p, w, TONE.leaf);
   p.circle(0, cy, R * 2);
+  // 바깥 테두리: 인주 빨강 고리 + 금·빨강이 번갈아 박힌 구슬 16개
+  p.noFill();
+  p.stroke(...PALETTE.accent);
+  p.strokeWeight(lineW(w) * 1.6);
+  p.circle(0, cy, R * 2.12);
+  p.noStroke();
+  for (let i = 0; i < 16; i++) {
+    const a = (i * TAU) / 16 + TAU / 32;
+    p.fill(...(i % 2 ? PALETTE.accent : STAR_LIGHT));
+    p.circle(Math.cos(a) * R * 1.06, cy + Math.sin(a) * R * 1.06, R * 0.065);
+  }
   goldLine(p, w);
   p.circle(0, cy, R * 1.6);
   p.circle(0, cy, R * 0.6);
+  // 바퀴살 8개 + 살 사이의 행성 (금·은·빨강이 돌아가며)
+  const planetColors = [STAR, MOON, PALETTE.accent, MOON];
   for (let k = 0; k < 8; k++) {
     const a = (k * TAU) / 8;
+    goldLine(p, w);
     p.line(Math.cos(a) * R * 0.3, cy + Math.sin(a) * R * 0.3, Math.cos(a) * R * 0.8, cy + Math.sin(a) * R * 0.8);
-    drawPlanet(p, Math.cos(a + TAU / 16) * R * 0.55, cy + Math.sin(a + TAU / 16) * R * 0.55, R * 0.05, k % 2 ? PALETTE.sub : G);
+    drawPlanet(p, Math.cos(a + TAU / 16) * R * 0.55, cy + Math.sin(a + TAU / 16) * R * 0.55, R * 0.06, planetColors[k % 4]);
   }
-  // 바퀴 띠에 새긴 글자
+  // 바퀴 띠에 새긴 글자 (연한 금빛)
   p.noStroke();
-  p.fill(...G);
+  p.fill(...STAR_LIGHT);
   p.textAlign(p.CENTER, p.CENTER);
   p.textFont(CANVAS_SERIF);
   p.textSize(R * 0.16);
@@ -459,17 +549,21 @@ export function drawWheel(p: p5, w: number, h: number) {
     p.text(ch, Math.cos(a) * R * 0.9, cy + Math.sin(a) * R * 0.9);
   });
   p.textFont(CANVAS_FONT);
-  withGlow(p, PALETTE.goldHover, w * 0.06, () => {
-    goldShape(p, w, G);
+  // 가운데 축: 금빛으로 빛나는 원 + 작은 별
+  withGlow(p, STAR, w * 0.07, () => {
+    goldShape(p, w, STAR_LIGHT);
     p.circle(0, cy, R * 0.25);
   });
+  p.noStroke();
+  p.fill(...PALETTE.accent);
+  drawStar(p, 0, cy, R * 0.09, R * 0.04, 8);
   // 위의 스핑크스 + 검
   drawSuitSymbol(p, 'swords', X(0.05), cy - R - X(0.05), X(0.1));
   drawSphinx(p, w, 0, cy - R + X(0.01), X(0.1), TONE.stone);
-  // 왼쪽으로 내려가는 뱀
+  // 왼쪽으로 내려가는 뱀 (옅은 금빛)
   p.noFill();
-  p.stroke(...G);
-  p.strokeWeight(lineW(w) * 1.6);
+  p.stroke(...STAR, 190);
+  p.strokeWeight(lineW(w) * 1.3);
   p.beginShape();
   for (let t = 0; t <= 1; t += 0.04) p.vertex(-R - X(0.04) + Math.sin(t * 14) * X(0.02), cy - R * 0.6 + t * R * 1.5);
   p.endShape();
@@ -503,15 +597,16 @@ export function drawMagician(p: p5, w: number, h: number) {
   });
 
   // 인물: 오른손은 하늘로(지팡이), 왼손은 땅을 가리킴
+  // 옷: 전통 그림처럼 붉은 겉옷 + 흰 안쪽 옷 (황제·교황과 같은 붉은색)
   const handUp: Pt = [0.135 * w, -0.215 * h];
   const handDown: Pt = [-0.15 * w, -0.005 * h];
-  drawFigure(p, w, h, 0, -0.165 * h, 1, [handDown, handUp]);
+  drawFigure(p, w, h, 0, -0.165 * h, 1, [handDown, handUp], { cloak: TONE.warm, tunic: TONE.light });
 
   // 하늘을 향한 지팡이 (손에 쥔 모습) + 빛나는 끝
   p.stroke(...G);
   p.strokeWeight(lineW(w) * 2.2);
   p.line(0.12 * w, -0.185 * h, 0.17 * w, -0.3 * h);
-  withGlow(p, PALETTE.goldHover, w * 0.08, () => {
+  withGlow(p, STAR, w * 0.08, () => {
     drawSparkle(p, 0.172 * w, -0.31 * h, w * 0.035, 255);
   });
   drawSparkle(p, -0.165 * w, 0.015 * h, w * 0.02, 220);
@@ -538,7 +633,7 @@ export function drawMagician(p: p5, w: number, h: number) {
   p.strokeWeight(lineW(w) * 0.8);
   p.line(-tHalf + 0.02 * w, clothBottom - 0.012 * h, tHalf - 0.02 * w, clothBottom - 0.012 * h); // 밑단 장식선
   p.noStroke();
-  p.fill(...G, 200);
+  p.fill(...STAR_LIGHT, 170); // 식탁보의 별 자수
   drawStar(p, 0, 0.205 * h, 0.035 * w, 0.014 * w, 8);
   p.rectMode(p.CENTER);
   goldShape(p, w);

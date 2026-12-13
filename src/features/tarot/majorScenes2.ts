@@ -11,7 +11,7 @@ import {
   goldLine, goldShape, lineW, withGlow, type Pt,
 } from './artParts';
 import { drawCrescent } from './celestial';
-import { PALETTE, mix } from './palette';
+import { MOON, MOON_GLOW, PALETTE, STAR, STAR_LIGHT, SUN_CORE, SUN_ORANGE, mix } from './palette';
 import { drawCrown, drawStar, drawSuitSymbol } from './symbols';
 
 /** 비율 → px 변환 도우미 (X: 너비 기준, Y: 높이 기준) */
@@ -81,7 +81,7 @@ export function drawHangedMan(p: p5, w: number, h: number) {
   // 인물을 180° 돌려서 그림 (돌린 좌표에서 머리는 -headY 위치)
   p.push();
   p.rotate(Math.PI);
-  drawFigure(p, w, h, 0, -headY, 1, [[X(-0.07), Y(-0.02)], [X(0.07), Y(-0.02)]], { tunic: TONE.light, band: false });
+  drawFigure(p, w, h, 0, -headY, 1, [[X(-0.07), Y(-0.02)], [X(0.07), Y(-0.02)]], { cloak: TONE.warm, tunic: TONE.light, band: false });
   p.pop();
 }
 
@@ -92,13 +92,16 @@ export function drawHangedMan(p: p5, w: number, h: number) {
 export function drawDeath(p: p5, w: number, h: number) {
   const [X, Y] = scaler(w, h);
   // 두 탑 사이 떠오르는 해 (지평선 오른쪽)
-  withGlow(p, PALETTE.goldHover, w * 0.1, () => {
+  p.noStroke();
+  p.fill(...PALETTE.accent, 22); // 해의 바깥 붉은 기운 (옅게)
+  p.arc(X(0.25), Y(0.1), X(0.2), X(0.2), Math.PI, TAU, p.CHORD);
+  withGlow(p, SUN_ORANGE, w * 0.1, () => {
     p.noStroke();
-    p.fill(...G);
+    p.fill(...SUN_CORE); // 해 원반: 쨍한 노랑
     p.arc(X(0.25), Y(0.1), X(0.12), X(0.12), Math.PI, TAU, p.CHORD);
   });
-  p.stroke(...G, 140);
-  p.strokeWeight(1);
+  p.stroke(...SUN_ORANGE, 150); // 빛줄기: 주황
+  p.strokeWeight(1.2);
   for (let i = 1; i < 8; i++) {
     const a = Math.PI + (i * Math.PI) / 8;
     p.line(X(0.25) + Math.cos(a) * X(0.08), Y(0.1) + Math.sin(a) * X(0.08), X(0.25) + Math.cos(a) * X(0.12), Y(0.1) + Math.sin(a) * X(0.12));
@@ -147,8 +150,8 @@ export function drawTemperance(p: p5, w: number, h: number) {
   p.stroke(...G, 170);
   p.strokeWeight(lineW(w));
   p.bezier(X(-0.15), Y(0.27), X(0.0), Y(0.18), X(0.2), Y(0.14), X(0.26), Y(0.09));
-  // 물웅덩이 + 꽃
-  goldShape(p, w, PALETTE.sub, 60);
+  // 물웅덩이 + 꽃 (물은 달빛 같은 은빛 푸른색)
+  goldShape(p, w, MOON_GLOW, 75);
   p.ellipse(X(-0.2), Y(0.23), X(0.3), Y(0.05));
   drawRose(p, X(-0.31), Y(0.17), w * 0.02);
   drawRose(p, X(-0.26), Y(0.14), w * 0.018);
@@ -156,7 +159,7 @@ export function drawTemperance(p: p5, w: number, h: number) {
   drawWings(p, w, 0, Y(-0.12), X(0.42));
   const highHand: Pt = [X(-0.13), Y(-0.05)];
   const lowHand: Pt = [X(0.13), Y(0.03)];
-  drawFigure(p, w, h, 0, Y(-0.17), 1, [highHand, lowHand], { tunic: TONE.light, band: false });
+  drawFigure(p, w, h, 0, Y(-0.17), 1, [highHand, lowHand], { cloak: TONE.warm, tunic: TONE.light, band: false });
   // 가슴의 네모 안 삼각형 + 이마의 해
   goldLine(p, w);
   p.rectMode(p.CENTER);
@@ -173,7 +176,7 @@ export function drawTemperance(p: p5, w: number, h: number) {
   p.pop();
   drawSuitSymbol(p, 'cups', lowHand[0], lowHand[1] - Y(0.02), X(0.08));
   p.noFill();
-  p.stroke(...PALETTE.sub, 200);
+  p.stroke(...MOON, 210); // 잔 사이로 흐르는 물: 은빛
   p.strokeWeight(lineW(w) * 1.5);
   p.bezier(highHand[0] + X(0.03), highHand[1] - Y(0.02), X(-0.02), Y(-0.08), X(0.07), Y(-0.05), lowHand[0], lowHand[1] - Y(0.035));
 }
@@ -230,13 +233,13 @@ export function drawDevil(p: p5, w: number, h: number) {
  */
 export function drawStarCard(p: p5, w: number, h: number) {
   const [X, Y] = scaler(w, h);
-  withGlow(p, PALETTE.goldHover, w * 0.12, () => {
+  withGlow(p, STAR, w * 0.12, () => {
     p.noStroke();
-    p.fill(...PALETTE.goldHover);
+    p.fill(...STAR_LIGHT); // 큰 별: 별빛 노랑
     drawStar(p, 0, Y(-0.25), X(0.09), X(0.035), 8);
   });
   p.noStroke();
-  p.fill(...G, 220);
+  p.fill(...STAR_LIGHT, 220);
   for (let i = 0; i < 7; i++) {
     const a = Math.PI + 0.25 + (i * (Math.PI - 0.5)) / 6;
     drawStar(p, Math.cos(a) * X(0.25), Y(-0.15) + Math.sin(a) * Y(0.13), X(0.022), X(0.008), 8);
@@ -247,18 +250,18 @@ export function drawStarCard(p: p5, w: number, h: number) {
   goldShape(p, w, PALETTE.text);
   p.ellipse(X(0.29), Y(-0.03), X(0.05), X(0.03));
   p.triangle(X(0.31), Y(-0.035), X(0.31), Y(-0.025), X(0.34), Y(-0.03));
-  // 오른쪽 물웅덩이
-  goldShape(p, w, PALETTE.sub, 70);
+  // 오른쪽 물웅덩이 (은빛 푸른 물)
+  goldShape(p, w, MOON_GLOW, 80);
   p.ellipse(X(0.12), Y(0.21), X(0.38), Y(0.07));
 
   const leftHand: Pt = [X(-0.19), Y(0.06)];
   const rightHand: Pt = [X(0.11), Y(0.07)];
-  drawFigure(p, w, h, X(-0.05), Y(-0.07), 0.85, [leftHand, rightHand], { tunic: TONE.light, band: false });
+  drawFigure(p, w, h, X(-0.05), Y(-0.07), 0.85, [leftHand, rightHand], { cloak: TONE.warm, tunic: TONE.light, band: false });
   drawJug(p, w, leftHand[0] - X(0.01), leftHand[1] + Y(0.01), X(0.07), -0.9);
   drawJug(p, w, rightHand[0] + X(0.01), rightHand[1] + Y(0.01), X(0.07), 0.9);
-  // 쏟아지는 물줄기
+  // 쏟아지는 물줄기 (은빛)
   p.noFill();
-  p.stroke(...PALETTE.sub, 220);
+  p.stroke(...MOON, 220);
   p.strokeWeight(lineW(w) * 1.4);
   p.bezier(leftHand[0] - X(0.04), leftHand[1] + Y(0.02), X(-0.27), Y(0.1), X(-0.27), Y(0.14), X(-0.25), Y(0.17));
   p.bezier(rightHand[0] + X(0.04), rightHand[1] + Y(0.02), X(0.18), Y(0.12), X(0.17), Y(0.16), X(0.15), Y(0.2));
@@ -273,7 +276,7 @@ export function drawJudgement(p: p5, w: number, h: number) {
   drawMountains(p, w, h, Y(0.12));
   // 천사 + 날개 + 구름
   drawWings(p, w, 0, Y(-0.27), X(0.38));
-  drawFigure(p, w, h, 0, Y(-0.31), 0.5, [[X(-0.08), Y(-0.26)], [X(0.05), Y(-0.25)]], { tunic: TONE.light });
+  drawFigure(p, w, h, 0, Y(-0.31), 0.5, [[X(-0.08), Y(-0.26)], [X(0.05), Y(-0.25)]], { cloak: TONE.warm, tunic: TONE.light });
   drawClouds(p, w, h, [
     [-0.25, -0.17, 0.07],
     [-0.13, -0.18, 0.08],
@@ -297,14 +300,14 @@ export function drawJudgement(p: p5, w: number, h: number) {
 
   // 관에서 일어나는 세 사람 (사람 → 관 순서로 그려서 하반신이 관에 가려짐)
   for (const sx of [-0.22, 0, 0.22]) {
-    drawFigure(p, w, h, X(sx), Y(0.06), 0.45, [[X(sx - 0.06), Y(0.02)], [X(sx + 0.06), Y(0.02)]], { tunic: TONE.light, band: false });
+    drawFigure(p, w, h, X(sx), Y(0.06), 0.45, [[X(sx - 0.06), Y(0.02)], [X(sx + 0.06), Y(0.02)]], { cloak: TONE.warm, tunic: TONE.light, band: false });
     p.rectMode(p.CENTER);
     goldShape(p, w, TONE.dark);
     p.rect(X(sx), Y(0.17), X(0.15), Y(0.06), X(0.01));
   }
-  // 바다 물결
+  // 바다 물결 (은빛 푸른색)
   p.noFill();
-  p.stroke(...PALETTE.sub, 150);
+  p.stroke(...MOON_GLOW, 180);
   p.strokeWeight(lineW(w) * 0.8);
   for (const wy of [0.23, 0.255]) {
     p.beginShape();
@@ -376,7 +379,7 @@ export function drawWorld(p: p5, w: number, h: number) {
   // 춤추는 인물 + 양손의 지팡이 + 휘감은 스카프
   const lh: Pt = [X(-0.11), Y(-0.08)];
   const rh: Pt = [X(0.11), Y(-0.01)];
-  drawFigure(p, w, h, 0, Y(-0.17), 0.85, [lh, rh], { tunic: TONE.light, band: false });
+  drawFigure(p, w, h, 0, Y(-0.17), 0.85, [lh, rh], { cloak: TONE.warm, tunic: TONE.light, band: false });
   goldLine(p, w, 1.4);
   p.line(lh[0], lh[1] - Y(0.04), lh[0], lh[1] + Y(0.03));
   p.line(rh[0], rh[1] - Y(0.04), rh[0], rh[1] + Y(0.03));
@@ -509,17 +512,17 @@ export function drawTower(p: p5, w: number, h: number) {
 export function drawMoon(p: p5, w: number, h: number) {
   const my = -0.23 * h;
   const R = 0.12 * w;
-  // 달 주변 빛줄기
-  p.stroke(...G, 120);
+  // 달 주변 빛줄기 (차가운 달빛)
+  p.stroke(...MOON_GLOW, 140);
   p.strokeWeight(1);
   for (let i = 0; i < 32; i++) {
     const a = (i * TAU) / 32;
     const len = i % 2 === 0 ? 1.55 : 1.3;
     p.line(Math.cos(a) * R * 1.12, my + Math.sin(a) * R * 1.12, Math.cos(a) * R * len, my + Math.sin(a) * R * len);
   }
-  goldShape(p, w, PALETTE.sub, 50);
+  goldShape(p, w, MOON_GLOW, 45);
   p.circle(0, my, R * 2);
-  withGlow(p, PALETTE.goldHover, w * 0.08, () => drawCrescent(p, 0, my, R * 0.8, true));
+  withGlow(p, MOON_GLOW, w * 0.08, () => drawCrescent(p, 0, my, R * 0.8, true));
 
   // 떨어지는 빛방울
   for (const [dx, dy] of [
@@ -556,9 +559,9 @@ export function drawMoon(p: p5, w: number, h: number) {
 
   // 물웅덩이 + 물결
   p.rectMode(p.CENTER);
-  goldShape(p, w, PALETTE.sub, 45);
+  goldShape(p, w, MOON_GLOW, 60); // 달빛이 비친 은빛 푸른 물
   p.ellipse(0, 0.25 * h, 0.72 * w, 0.075 * h);
-  p.stroke(...PALETTE.sub, 160);
+  p.stroke(...MOON_GLOW, 180);
   p.noFill();
   for (const wy of [0.235, 0.255]) {
     p.beginShape();
@@ -584,7 +587,7 @@ export function drawSun(p: p5, w: number, h: number) {
     const a = (i * TAU) / 24;
     if (i % 2 === 0) {
       p.noStroke();
-      p.fill(...G, 210);
+      p.fill(...SUN_ORANGE, 185); // 뾰족한 빛줄기: 주황
       const a1 = a - 0.08;
       const a2 = a + 0.08;
       p.triangle(
@@ -593,15 +596,15 @@ export function drawSun(p: p5, w: number, h: number) {
         Math.cos(a) * R * 1.75, sy + Math.sin(a) * R * 1.75,
       );
     } else {
-      p.stroke(...G, 150);
-      p.strokeWeight(1);
+      p.stroke(...PALETTE.accent, 100); // 가는 빛줄기: 인주 빨강 (옅게)
+      p.strokeWeight(1.2);
       p.line(Math.cos(a) * R * 1.1, sy + Math.sin(a) * R * 1.1, Math.cos(a) * R * 1.5, sy + Math.sin(a) * R * 1.5);
     }
   }
   // 태양 원반 (빛 번짐) + 얼굴
-  withGlow(p, PALETTE.goldHover, w * 0.12, () => {
-    p.fill(...G);
-    p.stroke(...PALETTE.goldHover);
+  withGlow(p, SUN_ORANGE, w * 0.12, () => {
+    p.fill(...SUN_CORE); // 해 원반: 쨍한 노랑 + 주황 테두리
+    p.stroke(...SUN_ORANGE);
     p.strokeWeight(lineW(w));
     p.circle(0, sy, R * 2);
   });
@@ -660,7 +663,7 @@ export function drawSun(p: p5, w: number, h: number) {
   p.vertex(poleTop[0] + 0.13 * w, poleTop[1] + 0.04 * h);
   p.bezierVertex(poleTop[0] + 0.08 * w, poleTop[1] + 0.06 * h, poleTop[0] + 0.05 * w, poleTop[1] + 0.02 * h, poleTop[0], poleTop[1] + 0.04 * h);
   p.endShape(p.CLOSE);
-  drawFigure(p, w, h, 0, 0.11 * h, 0.55, [handL, handR]);
+  drawFigure(p, w, h, 0, 0.11 * h, 0.55, [handL, handR], { cloak: TONE.warm, tunic: TONE.light });
 }
 
 /** 그림이 있는 11~21번 카드: 번호 → 그리는 함수 */
