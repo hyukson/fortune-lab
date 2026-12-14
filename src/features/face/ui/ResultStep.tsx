@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import NextSteps from '../../../components/NextSteps';
 import DownloadButton from '../../download/DownloadButton';
+import ShareButton from '../../download/ShareButton';
 import type { Analysis, Reading } from '../types';
 import DevPanel from './DevPanel';
 import FaceShareCard from './FaceShareCard';
@@ -101,6 +102,7 @@ export default function ResultStep({ analysis, onRetry }: Props) {
 
       <div className="face-actions">
         <DownloadButton targetId="face-result" card={<FaceShareCard analysis={analysis} />} />
+        <ShareButton text={`내 관상은 「${reading.type.title}」`} path="/face" className="face-btn-ghost" />
         <button className="face-btn-ghost" onClick={onRetry}>다시 하기</button>
         {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 (손금·별자리와 같은 버튼, 장진영 추가) */}
         <Link to="/" className="face-btn-ghost face-btn-link" onClick={() => window.scrollTo(0, 0)}>

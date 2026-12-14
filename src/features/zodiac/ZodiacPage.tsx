@@ -4,6 +4,7 @@ import PageLayout from '../../components/PageLayout';
 import { saveFortuneResult } from '../chatbot/resultStore';
 import NextSteps from '../../components/NextSteps';
 import DownloadButton from '../download/DownloadButton';
+import ShareButton from '../download/ShareButton';
 import { formatDate, getDailyRanking, getFortune, todayString, type Fortune, type Scores } from './fortune';
 import ZodiacReading from './ZodiacReading';
 import ZodiacSky from './ZodiacSky';
@@ -218,6 +219,11 @@ export default function ZodiacPage() {
                   <ResultBody fortune={fortune} />
                 </div>
               }
+            />
+            <ShareButton
+              text={`오늘 ${fortune.sign.name}는 ${fortune.rank}위 · “${fortune.headline}”`}
+              path="/zodiac"
+              className="btn zodiac-home-btn"
             />
             {/* 메인 화면이 맨 위부터 보이도록 스크롤을 올린 뒤 이동 */}
             <Link to="/" className="btn zodiac-home-btn" onClick={() => window.scrollTo(0, 0)}>메인으로 가기</Link>

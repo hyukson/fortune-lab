@@ -12,6 +12,7 @@ import { ACTION_TITLE, type CardReading, type TarotReading } from './interpret';
 import { CANVAS_FONT, PALETTE } from './palette';
 import NextSteps from '../../components/NextSteps';
 import DownloadButton from '../download/DownloadButton';
+import ShareButton from '../download/ShareButton';
 import TarotShareCard from './TarotShareCard';
 
 const CARD_W = 132;
@@ -104,6 +105,7 @@ export default function TarotResult({ reading, onNewReading }: Props) {
 
       <div className="tarot-result-actions">
         <DownloadButton targetId="tarot-result" card={<TarotShareCard reading={reading} />} />
+        <ShareButton text={`${reading.topicLabel} 타로 결과: ${reading.summary}`} path="/tarot" className="btn tarot-outline-btn" />
         <button type="button" className="btn tarot-outline-btn" onClick={onNewReading}>
           새 리딩 시작하기
         </button>

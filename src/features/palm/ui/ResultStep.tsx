@@ -32,6 +32,7 @@ import Gauge from './Gauge';
 import RadarChart from './RadarChart';
 import NextSteps from '../../../components/NextSteps';
 import DownloadButton from '../../download/DownloadButton';
+import ShareButton from '../../download/ShareButton';
 import PalmShareCard from './PalmShareCard';
 import TypeAtlas from './TypeAtlas';
 
@@ -281,6 +282,11 @@ export default function ResultStep({ result, choice, onRetry }: Props) {
 
       <div className="palm-actions palm-actions--center">
         <DownloadButton targetId="palm-result" card={<PalmShareCard result={result} choice={choice} />} />
+        <ShareButton
+          text={`내 손금은 「${handInfo.name}」 · ${SCORE_INFO[best.key].name}이 가장 돋보이는 손`}
+          path="/palm"
+          className="btn palm-btn-sub"
+        />
         <button className="btn palm-btn-sub" onClick={onRetry}>
           다시 하기
         </button>
