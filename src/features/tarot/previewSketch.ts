@@ -9,17 +9,12 @@ import { DECK } from './deck';
 import { drawCardBack, drawCardFront, fitText } from './drawCard';
 import { CANVAS_FONT, PALETTE } from './palette';
 
-/** 미리볼 카드 목록: [카드 id, 역방향 여부]. -1은 카드 뒷면 */
-const PREVIEW: [number, boolean][] = [
-  // 메이저 아르카나 22장 (0 바보 ~ 21 세계)
-  ...Array.from({ length: 22 }, (_, i) => [i, false] as [number, boolean]),
-  [19, true], // 태양 역방향
-  [22 + 0, false], // 완드 에이스 (마이너 숫자 카드)
-  [22 + 14 + 2, false], // 컵 3
-  [22 + 14 * 2 + 9, false], // 소드 10
-  [22 + 14 * 3 + 12, false], // 펜타클 여왕 (마이너 인물 카드)
-  [-1, false], // 뒷면
-];
+/**
+ * 미리볼 카드 목록: [카드 id, 역방향 여부]. -1은 카드 뒷면
+ * 기본 화면은 메이저 아르카나 22장만 (0 바보 ~ 21 세계) — 발표용으로 중복 없이 정리
+ * (마이너 카드는 주소 끝에 &set=minor)
+ */
+const PREVIEW: [number, boolean][] = Array.from({ length: 22 }, (_, i) => [i, false] as [number, boolean]);
 
 /** 마이너 카드 미리보기 목록 (주소에 &set=minor 를 붙이면 이 목록을 보여줌) */
 const m = (suitIdx: number, number: number): [number, boolean] => [22 + suitIdx * 14 + number - 1, false];
@@ -52,7 +47,7 @@ export function previewSketch(p: p5) {
     // 주소 끝에 &set=minor 면 마이너 목록, &card=번호 면 그 카드를 처음부터 크게 보여줌
     const params = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
     const list = params.get('set') === 'minor' ? PREVIEW_MINOR : PREVIEW;
-    const cols = wide ? (list.length > 16 ? 7 : 5) : 5;
+    const cols = wide ? (list.length > 16 ? 6 : 5) : 5; // 메이저 22장 → 6·6·6·4
     const rows = Math.ceil(list.length / cols);
     const cw = Math.min((gridW - 40) / cols - 16, (gridH - 80) / rows / RATIO - 16);
     const ch = cw * RATIO;
@@ -60,7 +55,11 @@ export function previewSketch(p: p5) {
     const fromUrl = Number(params.get('card'));
     let hover = fromUrl >= 0 && fromUrl < list.length ? fromUrl : 0;
     list.forEach(([id, rev], i) => {
-      const x = 20 + (i % cols) * (cw + 16) + cw / 2 + (gridW - cols * (cw + 16) - 24) / 2;
+      // 마지막 줄이 덜 찼으면 그 줄을 가운데로 모음
+      const row = Math.floor(i / cols);
+      const inRow = Math.min(cols, list.length - row * cols);
+      const shift = ((cols - inRow) * (cw + 16)) / 2;
+      const x = 20 + (i % cols) * (cw + 16) + cw / 2 + (gridW - cols * (cw + 16) - 24) / 2 + shift;
       const y = 60 + Math.floor(i / cols) * (ch + 16) + ch / 2;
       if (Math.abs(p.mouseX - x) < cw / 2 && Math.abs(p.mouseY - y) < ch / 2) hover = i;
       p.push();
@@ -81,7 +80,12 @@ export function previewSketch(p: p5) {
     p.noStroke();
     p.fill(...PALETTE.gold);
     p.textAlign(p.LEFT, p.CENTER);
-    fitText(p, '카드 디자인 미리보기 (개발용) · 카드에 마우스를 올리면 크게 보여요', 20, 28, p.width - 40, 16);
+    // 화면 맨 위 제목 (발표용)
+    const title =
+      list === PREVIEW_MINOR
+        ? '마이너 아르카나 · p5.js로 그린 카드 · 카드에 마우스를 올리면 크게 보여요'
+        : '메이저 아르카나 22장 · p5.js로 그린 카드 · 카드에 마우스를 올리면 크게 보여요';
+    fitText(p, title, 20, 28, p.width - 40, 16);
   };
 }
 
