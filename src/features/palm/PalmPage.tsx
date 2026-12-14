@@ -8,6 +8,7 @@ import IntroStep from './ui/IntroStep';
 import ResultStep from './ui/ResultStep';
 import RetryStep, { type RetryReason } from './ui/RetryStep';
 import ScanStep from './ui/ScanStep';
+import { REVEAL_SECONDS } from './revealSketch';
 import './palm.css';
 
 // 담당: 오예은
@@ -19,12 +20,13 @@ import './palm.css';
 type Step =
   | { name: 'intro'; notice?: string }
   | { name: 'camera' }
-  | { name: 'scan'; image: HTMLCanvasElement | null; stage: number }
+  | { name: 'scan'; image: HTMLCanvasElement | null; stage: number; result?: PalmResult } // result가 있으면 찾은 손금을 그려 보이는 연출
   | { name: 'result'; result: PalmResult; choice: HandChoice }
   | { name: 'retry'; image: HTMLCanvasElement | null; reason: RetryReason; message?: string };
 
 const MIN_SCAN_MS = 1400; // 분석이 빨리 끝나도 스캔 화면을 잠깐은 보여 줌
 const DONE_PAUSE_MS = 450; // 체크리스트가 다 채워진 모습을 잠깐 보여 줌
+const REVEAL_MS = REVEAL_SECONDS * 1000; // 찾은 특징점·손금을 사진 위에 그려 보이는 시간
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // 개발 모드 전용: 화면을 거치지 않고 사진 측정값 보기 (config.ts 기준값 보정용)
@@ -79,6 +81,10 @@ export default function PalmPage() {
       savePalmResult(result); // AI 운세 상담에서 쓰도록 결과 저장 (김예진 추가, src/features/chatbot 참고)
       setStep({ name: 'scan', image, stage: ANALYZE_STAGES.length });
       await wait(DONE_PAUSE_MS);
+      if (stale()) return;
+      // 결과로 넘어가기 전에 찾은 손 특징점 · 손금 세 줄을 한 줄씩 그려 보임
+      setStep({ name: 'scan', image, stage: ANALYZE_STAGES.length, result });
+      await wait(REVEAL_MS);
       if (!stale()) setStep({ name: 'result', result, choice: usedChoice });
     } catch (e) {
       // 실패해도 스캔 화면이 너무 빨리 사라지지 않게 최소 시간은 채움
@@ -117,7 +123,7 @@ export default function PalmPage() {
             }
           />
         )}
-        {step.name === 'scan' && <ScanStep image={step.image} stage={step.stage} />}
+        {step.name === 'scan' && <ScanStep image={step.image} stage={step.stage} result={step.result} />}
         {step.name === 'result' && (
           <ResultStep result={step.result} choice={step.choice} onRetry={() => go({ name: 'intro' })} />
         )}

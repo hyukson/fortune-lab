@@ -1,10 +1,11 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useCallback, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from '../../components/PageLayout';
 import { saveFortuneResult } from '../chatbot/resultStore';
 import NextSteps from '../../components/NextSteps';
 import DownloadButton from '../download/DownloadButton';
 import { formatDate, getDailyRanking, getFortune, todayString, type Fortune, type Scores } from './fortune';
+import ZodiacReading from './ZodiacReading';
 import ZodiacSky from './ZodiacSky';
 import { getSignById } from './signs';
 import {
@@ -126,6 +127,12 @@ export default function ZodiacPage() {
   const [history, setHistory] = useState<ZodiacRecord[]>(() => loadHistory());
   const [previous, setPrevious] = useState<ZodiacRecord | undefined>();
   const [error, setError] = useState('');
+  const [reading, setReading] = useState(false); // 결과를 보여 주기 전 짧은 연출 중인지
+  // 연출이 끝나면 결과 맨 위(밤하늘)로 부드럽게 이동
+  const finishReading = useCallback(() => {
+    setReading(false);
+    window.setTimeout(() => document.querySelector('.zodiac-sky')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }, []);
 
   /** "운세 보기" 버튼 */
   function handleSubmit(e: FormEvent) {
@@ -141,6 +148,7 @@ export default function ZodiacPage() {
     setHistory(saveRecord({ date, birth, signId: result.sign.id, rank: result.rank }));
     saveLastBirth(birth);
     setFortune(result);
+    setReading(true);
 
     // AI 운세 상담에서 쓸 수 있도록 결과 보관함에 저장 (src/features/chatbot/README.md 참고)
     saveFortuneResult({
@@ -186,7 +194,10 @@ export default function ZodiacPage() {
         {error && <p className="zodiac-error">{error}</p>}
       </form>
 
-      {fortune && (
+      {/* 결과가 나오기 전 짧은 연출: 별이 떠오르고 이어지며 계산 단계를 체크 */}
+      {fortune && reading && <ZodiacReading key={`${fortune.birth}-${fortune.date}`} fortune={fortune} onDone={finishReading} />}
+
+      {fortune && !reading && (
         <>
           {/* 밤하늘에서 빛나는 내 별자리 + 볼 수 있는 방향 (p5.js) */}
           <ZodiacSky sign={fortune.sign} date={fortune.date} />
